@@ -139,6 +139,7 @@ class TwoFactorAdminHandler extends Handler {
 		$disableTrustedForAdmins = ($request->getUserVar('disableTrustedBrowserForAdmins') == '1');
 		$enableEmailOtp = ($request->getUserVar('enableEmailOtp') == '1');
 		$requireTotpForAdmins = ($request->getUserVar('requireTotpForAdmins') == '1');
+		$allowApiTokenFor2faUsers = ($request->getUserVar('allowApiTokenFor2faUsers') == '1');
 		$maxAttempts = (int) $request->getUserVar('maxAttempts');
 		$lockoutWindow = (int) $request->getUserVar('lockoutWindowMinutes');
 		$issuerName = (string) $request->getUserVar('issuerName');
@@ -152,7 +153,8 @@ class TwoFactorAdminHandler extends Handler {
 			$issuerName,
 			$disableTrustedForAdmins,
 			$enableEmailOtp,
-			$requireTotpForAdmins
+			$requireTotpForAdmins,
+			$allowApiTokenFor2faUsers
 		);
 
 		if (!$result['success']) {

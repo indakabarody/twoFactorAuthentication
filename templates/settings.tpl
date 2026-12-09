@@ -180,6 +180,21 @@
 						{translate key="plugins.generic.twoFactorAuthentication.settings.requireTotpForAdminsHelp"}
 					</p>
 				</div>
+
+				<div class="tfa-field" style="margin-top: 0.75rem;">
+					<label class="tfa-role-checkbox">
+						<input
+							type="checkbox"
+							name="allowApiTokenFor2faUsers"
+							value="1"
+							{if $tfaSettings.allow_api_token_for_2fa_users}checked="checked"{/if}
+						/>
+						<span>{translate key="plugins.generic.twoFactorAuthentication.settings.allowApiTokenFor2faUsers"}</span>
+					</label>
+					<p class="tfa-help">
+						{translate key="plugins.generic.twoFactorAuthentication.settings.allowApiTokenFor2faUsersHelp"}
+					</p>
+				</div>
 			</div>
 
 			<div class="tfa-section">

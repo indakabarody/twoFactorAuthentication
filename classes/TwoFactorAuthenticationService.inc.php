@@ -986,6 +986,7 @@ class TwoFactorAuthenticationService {
 			'disable_trusted_browser_for_admins' => (string) $this->_dao->getSetting('disable_trusted_browser_for_admins', '0') === '1',
 			'enable_email_otp' => (string) $this->_dao->getSetting('enable_email_otp', '1') === '1',
 			'require_totp_for_admins' => (string) $this->_dao->getSetting('require_totp_for_admins', '1') === '1',
+			'allow_api_token_for_2fa_users' => (string) $this->_dao->getSetting('allow_api_token_for_2fa_users', '0') === '1',
 			'max_attempts' => $rateConfig['maxAttempts'],
 			'lockout_window_minutes' => $rateConfig['windowMinutes'],
 			'issuer_name' => (string) $this->_dao->getSetting('issuer_name', ''),
@@ -1012,7 +1013,8 @@ class TwoFactorAuthenticationService {
 		$issuerName = '',
 		$disableTrustedForAdmins = false,
 		$enableEmailOtp = true,
-		$requireTotpForAdmins = true
+		$requireTotpForAdmins = true,
+		$allowApiTokenFor2faUsers = false
 	) {
 		// Validate role IDs strictly against OJS 3.3 Application::getRoleNames()
 		$validRoleIds = array_keys(Application::getRoleNames(false));
@@ -1053,6 +1055,7 @@ class TwoFactorAuthenticationService {
 		$this->_dao->setSetting('disable_trusted_browser_for_admins', $disableTrustedForAdmins ? '1' : '0');
 		$this->_dao->setSetting('enable_email_otp', $enableEmailOtp ? '1' : '0');
 		$this->_dao->setSetting('require_totp_for_admins', $requireTotpForAdmins ? '1' : '0');
+		$this->_dao->setSetting('allow_api_token_for_2fa_users', $allowApiTokenFor2faUsers ? '1' : '0');
 		$this->_dao->setSetting('max_attempts', (string) $maxAttempts);
 		$this->_dao->setSetting('lockout_window_minutes', (string) $lockoutWindowMinutes);
 		$this->_dao->setSetting('issuer_name', $issuerName);
@@ -1541,12 +1544,28 @@ class TwoFactorAuthenticationService {
 		}
 
 		$userId = (int) $user->getId();
-		if ($this->isUserRequiredToUseTwoFactor($userId) && !$this->isUserTwoFactorEnabled($userId)) {
+		$isRequired = $this->isUserRequiredToUseTwoFactor($userId);
+		$isEnabled = $this->isUserTwoFactorEnabled($userId);
+
+		// 1. Always block required users who have not completed 2FA enrollment
+		if ($isRequired && !$isEnabled) {
 			http_response_code(403);
 			header('Content-Type: application/json');
 			echo json_encode(array(
 				'error' => 'plugins.generic.twoFactorAuthentication.error.twoFactorEnrollmentRequired',
 				'errorMessage' => __('plugins.generic.twoFactorAuthentication.error.twoFactorEnrollmentRequired'),
+			));
+			exit;
+		}
+
+		// 2. Enforce administrator policy on stateless JWT API tokens for 2FA-protected users
+		$allowApiToken = (string) $this->_dao->getSetting('allow_api_token_for_2fa_users', '0') === '1';
+		if (!$allowApiToken && ($isRequired || $isEnabled)) {
+			http_response_code(403);
+			header('Content-Type: application/json');
+			echo json_encode(array(
+				'error' => 'plugins.generic.twoFactorAuthentication.error.apiTokenBlockedBy2fa',
+				'errorMessage' => __('plugins.generic.twoFactorAuthentication.error.apiTokenBlockedBy2fa'),
 			));
 			exit;
 		}

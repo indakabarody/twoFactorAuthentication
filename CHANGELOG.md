@@ -4,6 +4,19 @@ All notable changes to the **Two-Factor Authentication (`twoFactorAuthentication
 
 Copyright (c) 2026 Indaka Barody.
 
+## [1.2.0.0] - 2026-12-09
+
+### Added
+- **Explicit REST API JWT Security Policy** (`allow_api_token_for_2fa_users`): Site Administrators can now explicitly allow or block stateless REST API JWT tokens for 2FA-protected/required users (default: **disabled**).
+- **Plugin Deactivation Protection** (`TwoFactorAuthenticationPlugin::getCanDisable()`): Prevents accidental deactivation of the plugin via OJS's Plugin Grid while one or more roles are required to use 2FA.
+- **Server-Side CLI Emergency Recovery Tool** (`tools/emergencyDisable.php`): CLI-only recovery script requiring `--confirm` that disables the plugin safely, logs the action via `error_log()`, and preserves all 2FA database tables.
+
+### Fixed
+- Resolved empty `siteTitle`/`siteName` in security notification emails on installations without a localized Site Title by adding a fallback chain (Journal Name → Site Title → Primary Locale Site Title → Server Host → `OJS`).
+- Fixed Email OTP login flow when logging out and back in within 60 seconds by bypassing resend cooldown on fresh primary logins while keeping the hourly cap and button cooldown intact.
+- Refined Profile Security tab UX: contextual Email OTP verification bar inside each re-authentication panel, dynamic labels (`Switch to Authenticator App (TOTP)`, `6-Digit Email Verification Code`, `Active Method`), and preserved `openPanel` state after AJAX code dispatch.
+- Updated `README.md` to accurately reflect all 6 database tables and 8 email templates.
+
 ## [1.1.0.0] - 2026-12-09
 
 ### Added

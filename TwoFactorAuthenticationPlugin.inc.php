@@ -311,6 +311,33 @@ class TwoFactorAuthenticationPlugin extends GenericPlugin {
 	}
 
 	/**
+	 * Prevent accidental deactivation via the Plugin Grid while one or more roles
+	 * are enforced sitewide. Administrators must either clear required roles first
+	 * or use the server-side CLI tool tools/emergencyDisable.php.
+	 *
+	 * @copydoc LazyLoadPlugin::getCanDisable()
+	 */
+	public function getCanDisable() {
+		if (!parent::getCanDisable()) {
+			return false;
+		}
+
+		if (Config::getVar('general', 'installed') && $this->getEnabled()) {
+			try {
+				$requiredRoles = $this->getService()->getRequiredRoleIds();
+				if (!empty($requiredRoles)) {
+					return false;
+				}
+			} catch (Exception $e) {
+				// Allow disabling if database/settings are unavailable for recovery
+				return true;
+			}
+		}
+
+		return true;
+	}
+
+	/**
 	 * @copydoc Plugin::getDisplayName()
 	 */
 	public function getDisplayName() {
@@ -378,6 +405,7 @@ class TwoFactorAuthenticationPlugin extends GenericPlugin {
 			'disable_trusted_browser_for_admins' => '0',
 			'enable_email_otp' => '1',
 			'require_totp_for_admins' => '1',
+			'allow_api_token_for_2fa_users' => '0',
 			'max_attempts' => (string) self::DEFAULT_MAX_ATTEMPTS,
 			'lockout_window_minutes' => (string) self::DEFAULT_LOCKOUT_WINDOW_MINUTES,
 		));

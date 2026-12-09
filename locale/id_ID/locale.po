@@ -488,3 +488,12 @@ msgstr "Metode Aktif"
 
 msgid "plugins.generic.twoFactorAuthentication.profile.emailReauthHint"
 msgstr "Langkah 1: Kirim kode verifikasi 6 digit ke email Anda, lalu masukkan di bawah ini."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.allowApiTokenFor2faUsers"
+msgstr "Izinkan Autentikasi API Token (JWT) untuk Pengguna Terlindungi 2FA"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.allowApiTokenFor2faUsersHelp"
+msgstr "Biarkan tidak dicentang (disarankan) untuk memblokir token JWT REST API stateless bagi pengguna yang mengaktifkan atau diwajibkan 2FA. Aktifkan hanya jika API key memang diperlakukan sebagai kredensial machine-to-machine terpisah."
+
+msgid "plugins.generic.twoFactorAuthentication.error.apiTokenBlockedBy2fa"
+msgstr "Autentikasi token REST API stateless dinonaktifkan untuk akun yang dilindungi Autentikasi Dua Faktor berdasarkan kebijakan keamanan situs saat ini."

@@ -99,7 +99,7 @@ two_factor_secret = "paste-your-64-character-random-secret-key-here"
 2. In **Policy & Security Settings**:
    - **Roles Required to Use 2FA**: Select one or more OJS roles (e.g. Site Administrator, Journal Manager, Section Editor).
    - **Trusted Browser Duration**: Choose `Disabled`, `1`, `7`, `14`, `30` (default), `60`, `90` days, or **Custom duration** (`1–365` days), and optionally **Disable Trusted Browser for Site Administrators**.
-   - **Authentication Methods**: Allow or disallow **6-digit Email Verification Code (Email OTP)**, and optionally **Require Authenticator App (TOTP) for Site Administrators**.
+   - **Authentication Methods**: Allow or disallow **6-digit Email Verification Code (Email OTP)**, **Require Authenticator App (TOTP) for Site Administrators**, and configure **Allow API Token (JWT) Authentication for 2FA-Protected Users** (disabled by default).
    - **Security & Rate Limiting**: Configure maximum failed verification attempts (default `5`) and sliding lockout window in minutes (default `15`).
    - **Authenticator Issuer Name**: Optional custom label displayed inside users' authenticator apps (defaults automatically to `OJS-<Journal Acronym>`, or site title at site level).
 3. Click **Save**.
@@ -127,13 +127,26 @@ Any authenticated user can manage their 2FA settings via **Profile → Security 
 
 ## Database Tables
 
-The plugin creates five standalone tables without altering any core OJS table:
+The plugin creates six standalone tables without altering any core OJS table:
 
 - `user_two_factor_auth`
 - `user_two_factor_backup_codes`
 - `user_two_factor_trusted_devices`
 - `user_two_factor_attempts`
+- `user_two_factor_email_codes`
 - `two_factor_settings`
+
+---
+
+## Emergency Recovery (CLI Only)
+
+To prevent accidental deactivation of 2FA enforcement, the Plugin Grid **Disable** control is locked whenever one or more roles are required to use 2FA. To disable the plugin normally, clear **Roles Required to Use 2FA** in Plugin Settings first.
+
+In an emergency (e.g., lost administrator authenticator device or misconfigured encryption key), a server administrator with SSH access can disable the plugin without deleting any 2FA user data:
+
+```bash
+php plugins/generic/twoFactorAuthentication/tools/emergencyDisable.php --confirm
+```
 
 ---
 

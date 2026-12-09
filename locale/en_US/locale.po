@@ -488,3 +488,12 @@ msgstr "Active Method"
 
 msgid "plugins.generic.twoFactorAuthentication.profile.emailReauthHint"
 msgstr "Step 1: Send a 6-digit verification code to your email, then enter it below."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.allowApiTokenFor2faUsers"
+msgstr "Allow API Token (JWT) Authentication for 2FA-Protected Users"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.allowApiTokenFor2faUsersHelp"
+msgstr "Leave unchecked (recommended) to block stateless REST API JWT tokens for users who have 2FA enabled or required. Enable only if you explicitly treat API keys as separate machine-to-machine credentials."
+
+msgid "plugins.generic.twoFactorAuthentication.error.apiTokenBlockedBy2fa"
+msgstr "Stateless REST API token authentication is disabled for accounts protected by Two-Factor Authentication under the current site security policy."
