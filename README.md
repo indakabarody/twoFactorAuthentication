@@ -36,12 +36,12 @@ A native, sitewide Generic Plugin for **Open Journal Systems (OJS) 3.3** and **O
 
 ### Method 1: Upload via OJS Administration (Recommended)
 
-> **Note:** OJS 3.3's _Upload a New Plugin_ feature requires a **`.tar.gz`** archive (`PluginHelper::extractPlugin()`). Use `twoFactorAuthentication-1.1.0.0.tar.gz`.
+> **Note:** OJS 3.3's _Upload a New Plugin_ feature requires a **`.tar.gz`** archive (`PluginHelper::extractPlugin()`). Use `twoFactorAuthentication.tar.gz`.
 
 1. Sign in as **Site Administrator**.
 2. Navigate to **Administration → Site Settings → Plugins → Installed Plugins**.
 3. Click **Upload a New Plugin**.
-4. Select `twoFactorAuthentication-1.1.0.0.tar.gz` and click **Save**.
+4. Select `twoFactorAuthentication.tar.gz` and click **Save**.
 5. Configure your server encryption key (see [Configuration](#configuration) below).
 6. Enable **Two-Factor Authentication** under **Generic Plugins** in **Site Settings → Plugins**.
 
