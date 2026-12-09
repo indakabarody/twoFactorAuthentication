@@ -17,4 +17,5 @@
 	<email key="TFA_TRUSTED_BROWSER_ADDED" can_edit="1" can_disable="1" subject="emails.tfaTrustedBrowserAdded.subject" description="emails.tfaTrustedBrowserAdded.description" body="emails.tfaTrustedBrowserAdded.body"/>
 	<email key="TFA_TRUSTED_BROWSER_REVOKED" can_edit="1" can_disable="1" subject="emails.tfaTrustedBrowserRevoked.subject" description="emails.tfaTrustedBrowserRevoked.description" body="emails.tfaTrustedBrowserRevoked.body"/>
 	<email key="TFA_ADMIN_RESET" can_edit="1" can_disable="0" subject="emails.tfaAdminReset.subject" description="emails.tfaAdminReset.description" body="emails.tfaAdminReset.body"/>
+	<email key="TFA_EMAIL_OTP_CODE" can_edit="1" can_disable="0" subject="emails.tfaEmailOtpCode.subject" description="emails.tfaEmailOtpCode.description" body="emails.tfaEmailOtpCode.body"/>
 </emails>

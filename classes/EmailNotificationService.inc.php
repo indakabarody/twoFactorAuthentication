@@ -29,6 +29,27 @@ class EmailNotificationService {
 	}
 
 	/**
+	 * Send a one-time 6-digit email verification code for login or re-authentication.
+	 *
+	 * @param User $user
+	 * @param string $code 6-digit numeric OTP
+	 * @param int $ttlMinutes Validity duration in minutes
+	 * @param PKPRequest $request
+	 * @return boolean
+	 */
+	public function sendEmailOtpCode($user, $code, $ttlMinutes, $request) {
+		return $this->_sendNotification(
+			TwoFactorAuthenticationPlugin::EMAIL_KEY_OTP_CODE,
+			$user,
+			$request,
+			array(
+				'verificationCode' => htmlspecialchars((string) $code),
+				'expiresMinutes' => (int) $ttlMinutes,
+			)
+		);
+	}
+
+	/**
 	 * Notify user that a one-time backup code was consumed during login.
 	 *
 	 * @param User $user
@@ -179,12 +200,32 @@ class EmailNotificationService {
 		// Always send security notifications from the site/context contact rather than logged-in user
 		$this->_setSystemSender($mail, $site, $context);
 
+		$siteLabel = '';
+		if ($context && method_exists($context, 'getLocalizedName')) {
+			$siteLabel = trim((string) $context->getLocalizedName());
+		}
+		if ($siteLabel === '' && $site) {
+			$siteLabel = trim((string) $site->getLocalizedTitle());
+			if ($siteLabel === '') {
+				$siteLabel = trim((string) $site->getTitle($site->getPrimaryLocale()));
+			}
+		}
+		if ($siteLabel === '' && $request) {
+			$siteLabel = trim((string) $request->getServerHost(null, false));
+		}
+		if ($siteLabel === '') {
+			$siteLabel = 'OJS';
+		}
+
+		$now = Core::getCurrentDate();
 		$params = array_merge(array(
 			'userFullName' => htmlspecialchars((string) $user->getFullName()),
 			'username' => htmlspecialchars((string) $user->getUsername()),
-			'eventTime' => Core::getCurrentDate(),
+			'eventTime' => $now,
+			'timestamp' => $now,
 			'ipAddress' => htmlspecialchars((string) $request->getRemoteAddr()),
-			'siteTitle' => htmlspecialchars($site ? (string) $site->getLocalizedTitle() : 'OJS'),
+			'siteTitle' => htmlspecialchars($siteLabel),
+			'siteName' => htmlspecialchars($siteLabel),
 		), $extraParams);
 
 		$mail->assignParams($params);
@@ -266,6 +307,7 @@ class EmailNotificationService {
 			TwoFactorAuthenticationPlugin::EMAIL_KEY_TRUSTED_BROWSER_ADDED => 'tfaTrustedBrowserAdded',
 			TwoFactorAuthenticationPlugin::EMAIL_KEY_TRUSTED_BROWSER_REVOKED => 'tfaTrustedBrowserRevoked',
 			TwoFactorAuthenticationPlugin::EMAIL_KEY_ADMIN_RESET => 'tfaAdminReset',
+			TwoFactorAuthenticationPlugin::EMAIL_KEY_OTP_CODE => 'tfaEmailOtpCode',
 		);
 
 		if (!isset($keyMap[$emailKey])) {

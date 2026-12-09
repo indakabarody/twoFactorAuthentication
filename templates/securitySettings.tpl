@@ -86,10 +86,14 @@
 			</div>
 
 			<div class="tfa-status-row">
-				<dt>{translate key="plugins.generic.twoFactorAuthentication.profile.authenticatorStatus"}</dt>
+				<dt>{translate key="plugins.generic.twoFactorAuthentication.profile.activeMethod"}</dt>
 				<dd>
 					{if $tfaIsEnabled}
-						{translate key="plugins.generic.twoFactorAuthentication.profile.authenticatorConfigured"}
+						{if $tfaMethod == 'email'}
+							{translate key="plugins.generic.twoFactorAuthentication.profile.methodEmailOtp"}
+						{else}
+							{translate key="plugins.generic.twoFactorAuthentication.profile.authenticatorConfigured"}
+						{/if}
 					{else}
 						{translate key="plugins.generic.twoFactorAuthentication.profile.authenticatorNotConfigured"}
 					{/if}
@@ -178,12 +182,22 @@
 			<p class="tfa-description">
 				{translate key="plugins.generic.twoFactorAuthentication.profile.enableDescription"}
 			</p>
-			<form class="pkp_form tfa-ajax-form" method="post" action="{$tfaUrls.startEnroll|escape}">
-				<input type="hidden" name="csrfToken" value="{$tfaCsrfToken|escape}" />
-				<button type="submit" class="pkp_button pkp_button_primary"{if !$tfaEncryptionConfigured} disabled="disabled"{/if}>
-					{translate key="plugins.generic.twoFactorAuthentication.profile.enable"}
-				</button>
-			</form>
+			<div class="tfa-action-buttons">
+				<form class="pkp_form tfa-ajax-form tfa-inline-form" method="post" action="{$tfaUrls.startEnroll|escape}">
+					<input type="hidden" name="csrfToken" value="{$tfaCsrfToken|escape}" />
+					<button type="submit" class="pkp_button pkp_button_primary"{if !$tfaEncryptionConfigured} disabled="disabled"{/if}>
+						{translate key="plugins.generic.twoFactorAuthentication.profile.enable"}
+					</button>
+				</form>
+				{if $tfaAllowEmailOtp}
+					<form class="pkp_form tfa-ajax-form tfa-inline-form" method="post" action="{$tfaUrls.enableEmailOtp|escape}">
+						<input type="hidden" name="csrfToken" value="{$tfaCsrfToken|escape}" />
+						<button type="submit" class="pkp_button"{if !$tfaEncryptionConfigured} disabled="disabled"{/if}>
+							{translate key="plugins.generic.twoFactorAuthentication.profile.enableEmailOtp"}
+						</button>
+					</form>
+				{/if}
+			</div>
 		</div>
 	{else}
 		{* Actions for Enabled 2FA: Regenerate Codes, Reconfigure Authenticator, Disable 2FA *}
@@ -195,7 +209,11 @@
 					{translate key="plugins.generic.twoFactorAuthentication.profile.regenerateCodes"}
 				</button>
 				<button type="button" class="pkp_button tfa-toggle-panel" data-target="#tfaPanelReconfigure">
-					{translate key="plugins.generic.twoFactorAuthentication.profile.reconfigure"}
+					{if $tfaMethod == 'email'}
+						{translate key="plugins.generic.twoFactorAuthentication.profile.switchToTotp"}
+					{else}
+						{translate key="plugins.generic.twoFactorAuthentication.profile.reconfigure"}
+					{/if}
 				</button>
 				{if !$tfaIsRequired}
 					<button type="button" class="pkp_button pkp_button_offset tfa-toggle-panel" data-target="#tfaPanelDisable">
@@ -216,6 +234,18 @@
 				<p class="tfa-description">
 					{translate key="plugins.generic.twoFactorAuthentication.profile.regenerateWarning"}
 				</p>
+				{if $tfaMethod == 'email'}
+					<div class="tfa-email-reauth-bar">
+						<span class="tfa-email-reauth-hint">{translate key="plugins.generic.twoFactorAuthentication.profile.emailReauthHint"}</span>
+						<form class="pkp_form tfa-ajax-form tfa-inline-form" method="post" action="{$tfaUrls.sendReauthEmailCode|escape}">
+							<input type="hidden" name="csrfToken" value="{$tfaCsrfToken|escape}" />
+							<input type="hidden" name="openPanel" value="regenerate" />
+							<button type="submit" class="pkp_button">
+								{translate key="plugins.generic.twoFactorAuthentication.profile.sendEmailCode"}
+							</button>
+						</form>
+					</div>
+				{/if}
 				<form class="pkp_form tfa-ajax-form" method="post" action="{$tfaUrls.regenerateCodes|escape}">
 					<input type="hidden" name="csrfToken" value="{$tfaCsrfToken|escape}" />
 					<div class="tfa-field-grid">
@@ -224,7 +254,13 @@
 							<input type="password" name="currentPassword" id="tfaRegenPassword" autocomplete="current-password" required />
 						</div>
 						<div class="tfa-field">
-							<label for="tfaRegenOtp">{translate key="plugins.generic.twoFactorAuthentication.reauth.otpLabel"}</label>
+							<label for="tfaRegenOtp">
+								{if $tfaMethod == 'email'}
+									{translate key="plugins.generic.twoFactorAuthentication.profile.currentEmailOtp"}
+								{else}
+									{translate key="plugins.generic.twoFactorAuthentication.reauth.otpLabel"}
+								{/if}
+							</label>
 							<input type="text" name="currentOtp" id="tfaRegenOtp" class="tfa-code-input" inputmode="numeric" maxlength="8" placeholder="000000" required />
 						</div>
 					</div>
@@ -236,12 +272,30 @@
 				</form>
 			</div>
 
-			{* Panel: Reconfigure Authenticator *}
+			{* Panel: Reconfigure Authenticator / Switch to TOTP *}
 			<div id="tfaPanelReconfigure" class="tfa-collapsible-panel{if $tfaOpenPanel != 'reconfigure'} tfa-hidden{/if}">
-				<h4>{translate key="plugins.generic.twoFactorAuthentication.profile.reconfigure"}</h4>
+				<h4>
+					{if $tfaMethod == 'email'}
+						{translate key="plugins.generic.twoFactorAuthentication.profile.switchToTotp"}
+					{else}
+						{translate key="plugins.generic.twoFactorAuthentication.profile.reconfigure"}
+					{/if}
+				</h4>
 				<p class="tfa-description">
 					{translate key="plugins.generic.twoFactorAuthentication.profile.reconfigureWarning"}
 				</p>
+				{if $tfaMethod == 'email'}
+					<div class="tfa-email-reauth-bar">
+						<span class="tfa-email-reauth-hint">{translate key="plugins.generic.twoFactorAuthentication.profile.emailReauthHint"}</span>
+						<form class="pkp_form tfa-ajax-form tfa-inline-form" method="post" action="{$tfaUrls.sendReauthEmailCode|escape}">
+							<input type="hidden" name="csrfToken" value="{$tfaCsrfToken|escape}" />
+							<input type="hidden" name="openPanel" value="reconfigure" />
+							<button type="submit" class="pkp_button">
+								{translate key="plugins.generic.twoFactorAuthentication.profile.sendEmailCode"}
+							</button>
+						</form>
+					</div>
+				{/if}
 				<form class="pkp_form tfa-ajax-form" method="post" action="{$tfaUrls.startReconfigure|escape}">
 					<input type="hidden" name="csrfToken" value="{$tfaCsrfToken|escape}" />
 					<div class="tfa-field-grid">
@@ -250,7 +304,13 @@
 							<input type="password" name="currentPassword" id="tfaReconfigPassword" autocomplete="current-password" required />
 						</div>
 						<div class="tfa-field">
-							<label for="tfaReconfigOtp">{translate key="plugins.generic.twoFactorAuthentication.reauth.otpLabel"}</label>
+							<label for="tfaReconfigOtp">
+								{if $tfaMethod == 'email'}
+									{translate key="plugins.generic.twoFactorAuthentication.profile.currentEmailOtp"}
+								{else}
+									{translate key="plugins.generic.twoFactorAuthentication.reauth.otpLabel"}
+								{/if}
+							</label>
 							<input type="text" name="currentOtp" id="tfaReconfigOtp" class="tfa-code-input" inputmode="numeric" maxlength="8" placeholder="000000" required />
 						</div>
 					</div>
@@ -269,6 +329,18 @@
 					<p class="tfa-description">
 						{translate key="plugins.generic.twoFactorAuthentication.profile.disableWarning"}
 					</p>
+					{if $tfaMethod == 'email'}
+						<div class="tfa-email-reauth-bar">
+							<span class="tfa-email-reauth-hint">{translate key="plugins.generic.twoFactorAuthentication.profile.emailReauthHint"}</span>
+							<form class="pkp_form tfa-ajax-form tfa-inline-form" method="post" action="{$tfaUrls.sendReauthEmailCode|escape}">
+								<input type="hidden" name="csrfToken" value="{$tfaCsrfToken|escape}" />
+								<input type="hidden" name="openPanel" value="disable" />
+								<button type="submit" class="pkp_button">
+									{translate key="plugins.generic.twoFactorAuthentication.profile.sendEmailCode"}
+								</button>
+							</form>
+						</div>
+					{/if}
 					<form class="pkp_form tfa-ajax-form" method="post" action="{$tfaUrls.disable|escape}">
 						<input type="hidden" name="csrfToken" value="{$tfaCsrfToken|escape}" />
 						<div class="tfa-field-grid">
@@ -277,7 +349,13 @@
 								<input type="password" name="currentPassword" id="tfaDisablePassword" autocomplete="current-password" required />
 							</div>
 							<div class="tfa-field">
-								<label for="tfaDisableOtp">{translate key="plugins.generic.twoFactorAuthentication.reauth.otpLabel"}</label>
+								<label for="tfaDisableOtp">
+									{if $tfaMethod == 'email'}
+										{translate key="plugins.generic.twoFactorAuthentication.profile.currentEmailOtp"}
+									{else}
+										{translate key="plugins.generic.twoFactorAuthentication.reauth.otpLabel"}
+									{/if}
+								</label>
 								<input type="text" name="currentOtp" id="tfaDisableOtp" class="tfa-code-input" inputmode="numeric" maxlength="8" placeholder="000000" required />
 							</div>
 						</div>

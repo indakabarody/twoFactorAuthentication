@@ -26,7 +26,7 @@ class TwoFactorAuthenticationDAO extends DAO {
 	 */
 	public function getUserAuth($userId) {
 		$result = $this->retrieve(
-			'SELECT user_id, secret_encrypted, is_enabled, enrollment_verified_at, enabled_at, last_used_time_step, created_at, updated_at
+			'SELECT user_id, secret_encrypted, preferred_method, is_enabled, enrollment_verified_at, enabled_at, last_used_time_step, created_at, updated_at
 			FROM user_two_factor_auth
 			WHERE user_id = ?',
 			array((int) $userId)
@@ -37,9 +37,14 @@ class TwoFactorAuthenticationDAO extends DAO {
 			return null;
 		}
 
+		$preferredMethod = isset($row->preferred_method) && in_array((string) $row->preferred_method, array('totp', 'email'), true)
+			? (string) $row->preferred_method
+			: 'totp';
+
 		return array(
 			'user_id' => (int) $row->user_id,
 			'secret_encrypted' => (string) $row->secret_encrypted,
+			'preferred_method' => $preferredMethod,
 			'is_enabled' => (bool) ((int) $row->is_enabled === 1),
 			'enrollment_verified_at' => $row->enrollment_verified_at,
 			'enabled_at' => $row->enabled_at,
@@ -81,15 +86,20 @@ class TwoFactorAuthenticationDAO extends DAO {
 		$isEnabled,
 		$enrollmentVerifiedAt = null,
 		$enabledAt = null,
-		$lastUsedTimeStep = null
+		$lastUsedTimeStep = null,
+		$preferredMethod = 'totp'
 	) {
 		$now = Core::getCurrentDate();
 		$existing = $this->getUserAuth($userId);
+		$method = in_array((string) $preferredMethod, array('totp', 'email'), true)
+			? (string) $preferredMethod
+			: 'totp';
 
 		if ($existing) {
 			$this->update(
 				'UPDATE user_two_factor_auth
 				SET secret_encrypted = ?,
+					preferred_method = ?,
 					is_enabled = ?,
 					enrollment_verified_at = ?,
 					enabled_at = ?,
@@ -98,6 +108,7 @@ class TwoFactorAuthenticationDAO extends DAO {
 				WHERE user_id = ?',
 				array(
 					(string) $secretEncrypted,
+					$method,
 					$isEnabled ? 1 : 0,
 					$enrollmentVerifiedAt,
 					$enabledAt,
@@ -109,11 +120,12 @@ class TwoFactorAuthenticationDAO extends DAO {
 		} else {
 			$this->update(
 				'INSERT INTO user_two_factor_auth
-					(user_id, secret_encrypted, is_enabled, enrollment_verified_at, enabled_at, last_used_time_step, created_at, updated_at)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+					(user_id, secret_encrypted, preferred_method, is_enabled, enrollment_verified_at, enabled_at, last_used_time_step, created_at, updated_at)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
 				array(
 					(int) $userId,
 					(string) $secretEncrypted,
+					$method,
 					$isEnabled ? 1 : 0,
 					$enrollmentVerifiedAt,
 					$enabledAt,
@@ -644,6 +656,137 @@ class TwoFactorAuthenticationDAO extends DAO {
 	}
 
 	/**
+	 * Store a new hashed 6-digit email OTP code, invalidating any prior unused codes for the user.
+	 *
+	 * @param int $userId
+	 * @param string $codeHash 64-character hex HMAC-SHA256 digest
+	 * @param string $expiresAt Datetime string
+	 * @return int Inserted email_code_id
+	 */
+	public function insertEmailCode($userId, $codeHash, $expiresAt) {
+		$uid = (int) $userId;
+		$now = Core::getCurrentDate();
+
+		return (int) Capsule::connection()->transaction(function () use ($uid, $codeHash, $expiresAt, $now) {
+			Capsule::table('user_two_factor_email_codes')
+				->where('user_id', $uid)
+				->whereNull('used_at')
+				->update(array('used_at' => $now));
+
+			return Capsule::table('user_two_factor_email_codes')->insertGetId(
+				array(
+					'user_id' => $uid,
+					'code_hash' => (string) $codeHash,
+					'expires_at' => $expiresAt,
+					'used_at' => null,
+					'created_at' => $now,
+				),
+				'email_code_id'
+			);
+		});
+	}
+
+	/**
+	 * Retrieve the latest active (unused and non-expired) email OTP record for a user.
+	 *
+	 * @param int $userId
+	 * @return array|null
+	 */
+	public function getLatestActiveEmailCode($userId) {
+		$now = Core::getCurrentDate();
+		$result = $this->retrieve(
+			'SELECT email_code_id, user_id, code_hash, expires_at, created_at
+			FROM user_two_factor_email_codes
+			WHERE user_id = ? AND used_at IS NULL AND expires_at > ?
+			ORDER BY email_code_id DESC
+			LIMIT 1',
+			array((int) $userId, $now)
+		);
+
+		$row = $result->current();
+		if (!$row) {
+			return null;
+		}
+
+		return array(
+			'email_code_id' => (int) $row->email_code_id,
+			'user_id' => (int) $row->user_id,
+			'code_hash' => (string) $row->code_hash,
+			'expires_at' => $row->expires_at,
+			'created_at' => $row->created_at,
+		);
+	}
+
+	/**
+	 * Atomically mark an email OTP code as consumed so concurrent requests cannot reuse it.
+	 *
+	 * @param int $emailCodeId
+	 * @param int $userId
+	 * @return boolean True if the code was unused and successfully consumed
+	 */
+	public function consumeEmailCodeAtomic($emailCodeId, $userId) {
+		$now = Core::getCurrentDate();
+		$affected = $this->update(
+			'UPDATE user_two_factor_email_codes
+			SET used_at = ?
+			WHERE email_code_id = ? AND user_id = ? AND used_at IS NULL AND expires_at > ?',
+			array($now, (int) $emailCodeId, (int) $userId, $now)
+		);
+		return $affected > 0;
+	}
+
+	/**
+	 * Return the created_at timestamp of the most recently dispatched email OTP code for a user.
+	 *
+	 * @param int $userId
+	 * @return string|null
+	 */
+	public function getLastEmailCodeCreatedAt($userId) {
+		$result = $this->retrieve(
+			'SELECT created_at
+			FROM user_two_factor_email_codes
+			WHERE user_id = ?
+			ORDER BY email_code_id DESC
+			LIMIT 1',
+			array((int) $userId)
+		);
+		$row = $result->current();
+		return $row ? (string) $row->created_at : null;
+	}
+
+	/**
+	 * Count email OTP codes sent to a user within the specified sliding window.
+	 *
+	 * @param int $userId
+	 * @param int $windowMinutes
+	 * @return int
+	 */
+	public function countRecentEmailCodesSent($userId, $windowMinutes = 60) {
+		$cutoff = Core::getCurrentDate(time() - ((int) $windowMinutes * 60));
+		$result = $this->retrieve(
+			'SELECT COUNT(*) AS row_count
+			FROM user_two_factor_email_codes
+			WHERE user_id = ? AND created_at >= ?',
+			array((int) $userId, $cutoff)
+		);
+		$row = $result->current();
+		return $row ? (int) $row->row_count : 0;
+	}
+
+	/**
+	 * Purge expired email OTP records older than 24 hours.
+	 *
+	 * @return int
+	 */
+	public function purgeExpiredEmailCodes() {
+		$cutoff = Core::getCurrentDate(time() - 86400);
+		return (int) $this->update(
+			'DELETE FROM user_two_factor_email_codes WHERE expires_at < ?',
+			array($cutoff)
+		);
+	}
+
+	/**
 	 * Reset a user's 2FA enrollment, backup codes, and trusted devices atomically.
 	 * Preserves attempt logs for security auditing.
 	 *
@@ -653,6 +796,7 @@ class TwoFactorAuthenticationDAO extends DAO {
 	public function resetUserTwoFactor($userId) {
 		$uid = (int) $userId;
 		Capsule::connection()->transaction(function () use ($uid) {
+			Capsule::table('user_two_factor_email_codes')->where('user_id', $uid)->delete();
 			Capsule::table('user_two_factor_trusted_devices')->where('user_id', $uid)->delete();
 			Capsule::table('user_two_factor_backup_codes')->where('user_id', $uid)->delete();
 			Capsule::table('user_two_factor_auth')->where('user_id', $uid)->delete();
@@ -668,6 +812,7 @@ class TwoFactorAuthenticationDAO extends DAO {
 	public function deleteAllUserData($userId) {
 		$uid = (int) $userId;
 		Capsule::connection()->transaction(function () use ($uid) {
+			Capsule::table('user_two_factor_email_codes')->where('user_id', $uid)->delete();
 			Capsule::table('user_two_factor_attempts')->where('user_id', $uid)->delete();
 			Capsule::table('user_two_factor_trusted_devices')->where('user_id', $uid)->delete();
 			Capsule::table('user_two_factor_backup_codes')->where('user_id', $uid)->delete();

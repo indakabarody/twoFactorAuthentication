@@ -33,7 +33,7 @@ class TwoFactorAuthenticationHandler extends Handler {
 		import('lib.pkp.classes.security.authorization.PKPSiteAccessPolicy');
 		$this->addPolicy(new PKPSiteAccessPolicy(
 			$request,
-			array('verify', 'submitVerify', 'enroll', 'completeEnrollment', 'backupCodes', 'downloadBackupCodes', 'cancel'),
+			array('verify', 'submitVerify', 'resendEmailCode', 'enroll', 'completeEnrollment', 'enableEmailOtp', 'backupCodes', 'downloadBackupCodes', 'cancel'),
 			SITE_ACCESS_ALL_ROLES
 		));
 		return parent::authorize($request, $args, $roleAssignments);
@@ -63,7 +63,7 @@ class TwoFactorAuthenticationHandler extends Handler {
 			return;
 		}
 
-		$this->_displayVerifyPage($request, null);
+		$this->_displayVerifyPage($request, null, (int) $pending['user_id']);
 	}
 
 	/**
@@ -96,7 +96,7 @@ class TwoFactorAuthenticationHandler extends Handler {
 		}
 
 		if (!$request->checkCSRF()) {
-			$this->_displayVerifyPage($request, 'plugins.generic.twoFactorAuthentication.error.invalidCsrf');
+			$this->_displayVerifyPage($request, 'plugins.generic.twoFactorAuthentication.error.invalidCsrf', (int) $pending['user_id']);
 			return;
 		}
 
@@ -113,7 +113,7 @@ class TwoFactorAuthenticationHandler extends Handler {
 
 		$result = $service->verifyLoginChallengeCode($user, $code, $request);
 		if (!$result['success']) {
-			$this->_displayVerifyPage($request, $result['error']);
+			$this->_displayVerifyPage($request, $result['error'], (int) $pending['user_id']);
 			return;
 		}
 
@@ -136,6 +136,68 @@ class TwoFactorAuthenticationHandler extends Handler {
 		}
 
 		$this->_redirectAfterSuccess($request, $loggedInUser, isset($pending['source']) ? $pending['source'] : '');
+	}
+
+	/**
+	 * Resend a 6-digit email verification code for a pending Email OTP login challenge.
+	 *
+	 * @param array $args
+	 * @param PKPRequest $request
+	 * @return void
+	 */
+	public function resendEmailCode($args, $request) {
+		$this->_enforceLoginSsl($request);
+
+		if (Validation::isLoggedIn()) {
+			$request->redirectHome();
+			return;
+		}
+
+		if (!$request->isPost()) {
+			$request->redirect(null, 'twoFactor', 'verify');
+			return;
+		}
+
+		$plugin = $this->_getPlugin();
+		$service = $plugin->getService();
+		$pending = $service->getPendingChallenge($request, TwoFactorAuthenticationService::STATE_VERIFY);
+
+		if (!$pending) {
+			$request->redirect(null, 'login');
+			return;
+		}
+
+		if (!$request->checkCSRF()) {
+			$this->_displayVerifyPage($request, 'plugins.generic.twoFactorAuthentication.error.invalidCsrf', (int) $pending['user_id']);
+			return;
+		}
+
+		$userDao = DAORegistry::getDAO('UserDAO'); /** @var UserDAO $userDao */
+		$user = $userDao->getById((int) $pending['user_id']);
+		if (!$user || $user->getDisabled()) {
+			$service->clearPendingChallenge();
+			$request->redirect(null, 'login');
+			return;
+		}
+
+		$emailOtpService = $service->getEmailOtpService();
+		if (!$emailOtpService || $service->getUserMethod($user->getId()) !== TwoFactorAuthenticationService::METHOD_EMAIL) {
+			$request->redirect(null, 'twoFactor', 'verify');
+			return;
+		}
+
+		$sendResult = $emailOtpService->sendVerificationCode($user, $request, true);
+		if (!$sendResult['success']) {
+			$this->_displayVerifyPage($request, $sendResult['error'], (int) $user->getId());
+			return;
+		}
+
+		$this->_displayVerifyPage(
+			$request,
+			null,
+			(int) $user->getId(),
+			'plugins.generic.twoFactorAuthentication.verify.emailCodeResent'
+		);
 	}
 
 	/**
@@ -236,6 +298,79 @@ class TwoFactorAuthenticationHandler extends Handler {
 		}
 
 		// Store redirect destination so user can continue after viewing/downloading backup codes
+		if (!empty($pending['source'])) {
+			$session = SessionManager::getManager()->getUserSession();
+			$session->setSessionVar('tfa_post_enroll_source', $pending['source']);
+		}
+
+		if (!empty($enrollResult['backupCodes'])) {
+			$request->redirect(null, 'twoFactor', 'backupCodes');
+			return;
+		}
+
+		$this->_redirectAfterSuccess($request, $loggedInUser, isset($pending['source']) ? $pending['source'] : '');
+	}
+
+	/**
+	 * Enable 6-digit Email OTP during mandatory enrollment when permitted by policy.
+	 *
+	 * @param array $args
+	 * @param PKPRequest $request
+	 * @return void
+	 */
+	public function enableEmailOtp($args, $request) {
+		$this->_enforceLoginSsl($request);
+
+		if (Validation::isLoggedIn()) {
+			$request->redirectHome();
+			return;
+		}
+
+		if (!$request->isPost()) {
+			$request->redirect(null, 'twoFactor', 'enroll');
+			return;
+		}
+
+		$plugin = $this->_getPlugin();
+		$service = $plugin->getService();
+		$pending = $service->getPendingChallenge($request, TwoFactorAuthenticationService::STATE_ENROLL);
+
+		if (!$pending) {
+			$request->redirect(null, 'login');
+			return;
+		}
+
+		$userDao = DAORegistry::getDAO('UserDAO'); /** @var UserDAO $userDao */
+		$user = $userDao->getById((int) $pending['user_id']);
+		if (!$user || $user->getDisabled()) {
+			$service->clearPendingChallenge();
+			$request->redirect(null, 'login');
+			return;
+		}
+
+		if (!$request->checkCSRF()) {
+			$this->_displayEnrollPage($request, $user, 'plugins.generic.twoFactorAuthentication.error.invalidCsrf');
+			return;
+		}
+
+		$enrollResult = $service->enableEmailOtp($user, $request);
+		if (!$enrollResult['success']) {
+			$this->_displayEnrollPage($request, $user, $enrollResult['error']);
+			return;
+		}
+
+		$reason = null;
+		$loggedInUser = $service->completeAuthenticatedLogin(
+			$user,
+			!empty($pending['remember']),
+			$reason
+		);
+
+		if ($loggedInUser === false) {
+			$request->redirect(null, 'login');
+			return;
+		}
+
 		if (!empty($pending['source'])) {
 			$session = SessionManager::getManager()->getUserSession();
 			$session->setSessionVar('tfa_post_enroll_source', $pending['source']);
@@ -367,9 +502,11 @@ class TwoFactorAuthenticationHandler extends Handler {
 	 *
 	 * @param PKPRequest $request
 	 * @param string|null $errorKey
+	 * @param int|null $userId
+	 * @param string|null $infoKey
 	 * @return void
 	 */
-	protected function _displayVerifyPage($request, $errorKey) {
+	protected function _displayVerifyPage($request, $errorKey, $userId = null, $infoKey = null) {
 		$this->setupTemplate($request);
 		if (!headers_sent()) {
 			header('Cache-Control: no-store, no-cache, must-revalidate, private');
@@ -380,15 +517,24 @@ class TwoFactorAuthenticationHandler extends Handler {
 		$service = $plugin->getService();
 		$trustedBrowserService = $service->getTrustedBrowserService();
 		$trustedDays = $trustedBrowserService ? $trustedBrowserService->getConfiguredDurationDays() : TwoFactorAuthenticationPlugin::DEFAULT_TRUSTED_BROWSER_DAYS;
+		$allowTrustedBrowser = (
+			$trustedBrowserService !== null
+			&& $trustedDays > 0
+			&& ($userId === null || $trustedBrowserService->isAllowedForUser((int) $userId))
+		);
+		$isEmailOtpMethod = ($userId !== null && $service->getUserMethod((int) $userId) === TwoFactorAuthenticationService::METHOD_EMAIL);
 
 		$templateMgr = TemplateManager::getManager($request);
 		$templateMgr->assign(array(
 			'pageTitle' => 'plugins.generic.twoFactorAuthentication.verify.title',
 			'verifyUrl' => $request->url(null, 'twoFactor', 'submitVerify'),
+			'resendEmailCodeUrl' => $request->url(null, 'twoFactor', 'resendEmailCode'),
 			'cancelUrl' => $request->url(null, 'twoFactor', 'cancel'),
 			'error' => $errorKey,
+			'infoMessage' => $infoKey,
+			'isEmailOtpMethod' => $isEmailOtpMethod,
 			'trustedBrowserDays' => $trustedDays,
-			'allowTrustedBrowser' => ($trustedBrowserService !== null && $trustedDays > 0),
+			'allowTrustedBrowser' => $allowTrustedBrowser,
 		));
 		$templateMgr->display($plugin->getTemplateResource('verify.tpl'));
 	}
@@ -419,14 +565,19 @@ class TwoFactorAuthenticationHandler extends Handler {
 			$errorKey = 'plugins.generic.twoFactorAuthentication.error.encryptionKeyMissing';
 		}
 
+		$emailOtpService = $service->getEmailOtpService();
+		$allowEmailOtp = ($emailOtpService !== null && $emailOtpService->isAllowedForUser((int) $user->getId()));
+
 		$templateMgr->assign(array(
 			'pageTitle' => 'plugins.generic.twoFactorAuthentication.setup.title',
 			'completeEnrollUrl' => $request->url(null, 'twoFactor', 'completeEnrollment'),
+			'enableEmailOtpUrl' => $request->url(null, 'twoFactor', 'enableEmailOtp'),
 			'cancelUrl' => $request->url(null, 'twoFactor', 'cancel'),
 			'error' => $errorKey,
 			'qrSvg' => $setupData ? $setupData['qrSvg'] : '',
 			'manualSecret' => $setupData ? $setupData['formattedSecret'] : '',
 			'isMandatoryEnrollment' => true,
+			'allowEmailOtp' => $allowEmailOtp,
 		));
 		$templateMgr->display($plugin->getTemplateResource('setup.tpl'));
 	}

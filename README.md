@@ -1,9 +1,9 @@
-# Two-Factor Authentication Plugin for OJS & OMP 3.3 (`twoFactorAuthentication`)
+# Two-Factor Authentication Plugin for OJS & OMP 3.3
 
 Copyright (c) 2026 Indaka Barody.
 Distributed under the GNU GPL v3. See [LICENSE](LICENSE) for full terms.
 
-A native, sitewide Generic Plugin for **Open Journal Systems (OJS) 3.3** and **Open Monograph Press (OMP) 3.3** providing RFC 6238 TOTP Two-Factor Authentication, global role-based enforcement, one-time backup codes, trusted browsers, email security notifications, smart reviewer access-key handling, and Site Administrator user management — with **zero core PKP/OJS modifications** and **zero external Composer dependencies**.
+A native, sitewide Generic Plugin for **Open Journal Systems (OJS) 3.3** and **Open Monograph Press (OMP) 3.3** providing RFC 6238 TOTP and 6-digit Email OTP Two-Factor Authentication, global role-based enforcement, one-time backup codes, trusted browsers, email security notifications, smart reviewer access-key handling, and Site Administrator user management — with **zero core PKP/OJS modifications** and **zero external Composer dependencies**.
 
 ---
 
@@ -19,13 +19,14 @@ A native, sitewide Generic Plugin for **Open Journal Systems (OJS) 3.3** and **O
 ## Features
 
 - **RFC 6238 TOTP Authentication**: 6-digit codes, 30-second period, HMAC-SHA1, Base32 secret, compatible with Google Authenticator, Microsoft Authenticator, Authy, 1Password, and all standard TOTP apps.
+- **6-Digit Email OTP Authentication**: Optional single-use 6-digit verification codes dispatched via OJS's native `MailTemplate`, stored exclusively as keyed HMAC-SHA256 digests (`user_two_factor_email_codes`), with 10-minute TTL, atomic single-use consumption, 60-second resend cooldown, hourly dispatch cap, and an admin policy option to require TOTP for Site Administrators.
 - **Local SVG QR Code Generation**: Pure PHP ISO/IEC 18004 QR encoder generates crisp inline SVG QR codes locally on your server — TOTP secrets are never transmitted to third-party QR APIs.
 - **Server-Managed Authenticated Encryption**: TOTP secrets are encrypted with **AES-256-GCM** (HKDF-SHA256 derived key + `user_id` AAD binding, with AES-256-CBC + HMAC-SHA256 fallback). Encryption keys are managed strictly through server configuration and never stored in the database.
 - **Zero-Premature-Session Two-Stage Login**: Full OJS authenticated sessions (`sessions.user_id`) are never created until second-factor verification (or mandatory enrollment) succeeds. Unverified requests to Dashboard, Submissions, Editorial Workflow, AJAX (`PKPComponentRouter`), and REST API (`APIRouter`) are blocked.
 - **Role-Based Sitewide Enforcement**: Site Administrators can require 2FA for any combination of official OJS roles (`ROLE_ID_*`). Users with multiple roles follow the strictest policy across all journals in the installation.
-- **Trusted Browsers ("Remember This Browser")**: Cryptographic selector-validator tokens stored only as HMAC-SHA256 hashes, bound to `user_id`, configurable duration (`1, 7, 14, 30, 60, 90` days or custom `1–365` days; default `30`), revocable individually or globally.
-- **One-Time Backup Codes**: 10 unambiguous codes (`XXXX-XXXX`), stored exclusively as bcrypt hashes, consumed atomically once, downloadable as `.txt` via POST+CSRF, and regenerable after re-authentication (password + current TOTP).
-- **7 Native Localized Email Notifications** (`en_US` and `id_ID`): Sent via OJS `MailTemplate` for 2FA enabled, 2FA disabled, backup code used, backup codes regenerated, trusted browser added, trusted browser revoked, and administrator 2FA reset.
+- **Trusted Browsers ("Remember This Browser")**: Cryptographic selector-validator tokens stored only as keyed HMAC-SHA256 hashes (fail-closed), bound to `user_id`, configurable duration (`Disabled`, `1, 7, 14, 30, 60, 90` days or custom `1–365` days; default `30`), optional restriction disabling Trusted Browsers for Site Administrators, and revocable individually or globally.
+- **One-Time Backup Codes**: 10 unambiguous codes (`XXXX-XXXX`), stored exclusively as bcrypt hashes, consumed atomically once, downloadable as `.txt` via POST+CSRF, and regenerable after re-authentication (password + current TOTP or Email OTP).
+- **8 Native Localized Email Templates** (`en_US` and `id_ID`): Sent via OJS `MailTemplate` for 6-digit Email OTP verification codes, 2FA enabled, 2FA disabled, backup code used, backup codes regenerated, trusted browser added, trusted browser revoked, and administrator 2FA reset.
 - **Smart Reviewer Access-Key Handling**: Preserves OJS reviewer invitation/access-key workflows without breaking review links, while restricting access-key sessions strictly to the invited review workflow so multi-role reviewers cannot bypass 2FA for editorial/admin areas.
 - **Site Administrator Management**: View adoption statistics (users enabled, required users not yet enrolled), search/filter users by username, name, or email, reset 2FA (also invalidating active target sessions), and revoke trusted browsers without ever exposing secrets or backup code hashes.
 
@@ -35,18 +36,18 @@ A native, sitewide Generic Plugin for **Open Journal Systems (OJS) 3.3** and **O
 
 ### Method 1: Upload via OJS Administration (Recommended)
 
-> **Note:** OJS 3.3's *Upload a New Plugin* feature requires a **`.tar.gz`** archive (`PluginHelper::extractPlugin()`). Use `twoFactorAuthentication-1.0.0.0.tar.gz`.
+> **Note:** OJS 3.3's _Upload a New Plugin_ feature requires a **`.tar.gz`** archive (`PluginHelper::extractPlugin()`). Use `twoFactorAuthentication-1.1.0.0.tar.gz`.
 
 1. Sign in as **Site Administrator**.
 2. Navigate to **Administration → Site Settings → Plugins → Installed Plugins**.
 3. Click **Upload a New Plugin**.
-4. Select `twoFactorAuthentication-1.0.0.0.tar.gz` and click **Save**.
+4. Select `twoFactorAuthentication-1.1.0.0.tar.gz` and click **Save**.
 5. Configure your server encryption key (see [Configuration](#configuration) below).
 6. Enable **Two-Factor Authentication** under **Generic Plugins** in **Site Settings → Plugins**.
 
 ### Method 2: Manual Installation (ZIP or Source)
 
-1. Extract `twoFactorAuthentication-1.0.0.0.zip` (or `.tar.gz`) into your OJS plugins directory so the path is:
+1. Extract `twoFactorAuthentication.tar.gz` into your OJS plugins directory so the path is:
    ```text
    <OJS_ROOT>/plugins/generic/twoFactorAuthentication/
    ```
@@ -66,19 +67,23 @@ A native, sitewide Generic Plugin for **Open Journal Systems (OJS) 3.3** and **O
 The plugin encrypts all TOTP secrets using a server-managed 256-bit key that is **never stored in the database**. Configure it using **any** of the options below (listed in resolution priority order):
 
 **Option A — One-Click Setup in Plugin Settings (Easiest, No `config.inc.php` Edit Required):**
+
 1. Open **Administration → Site Settings → Plugins → Generic Plugins → Two-Factor Authentication → Settings**.
 2. Click **Generate Encryption Key**.
 3. The plugin automatically creates a cryptographically random 256-bit key at `<files_dir>/twoFactorAuthentication/.encryption.key` (inside OJS's non-web-accessible `files_dir`, permissions `0600`, with `.htaccess` `Require all denied`), completely separate from the database.
 
 **Option B — Environment Variable (Highest Priority):**
+
 ```bash
 # Example: generate a 64-character hex key
 php -r "echo bin2hex(random_bytes(32)) . PHP_EOL;"
 ```
+
 Set `OJS_TWO_FACTOR_SECRET` in your web server / PHP-FPM environment (e.g. Apache `SetEnv`, Nginx `fastcgi_param`, systemd unit, or `.env` loader).
 
 **Option C — OJS `config.inc.php`:**
 Add `two_factor_secret` under the `[security]` section of `config.inc.php`:
+
 ```ini
 [security]
 two_factor_secret = "paste-your-64-character-random-secret-key-here"
@@ -93,7 +98,8 @@ two_factor_secret = "paste-your-64-character-random-secret-key-here"
 1. Go to **Administration → Site Settings → Plugins → Generic Plugins → Two-Factor Authentication → Settings**.
 2. In **Policy & Security Settings**:
    - **Roles Required to Use 2FA**: Select one or more OJS roles (e.g. Site Administrator, Journal Manager, Section Editor).
-   - **Trusted Browser Duration**: Choose `1`, `7`, `14`, `30` (default), `60`, `90` days, or **Custom duration** (`1–365` days).
+   - **Trusted Browser Duration**: Choose `Disabled`, `1`, `7`, `14`, `30` (default), `60`, `90` days, or **Custom duration** (`1–365` days), and optionally **Disable Trusted Browser for Site Administrators**.
+   - **Authentication Methods**: Allow or disallow **6-digit Email Verification Code (Email OTP)**, and optionally **Require Authenticator App (TOTP) for Site Administrators**.
    - **Security & Rate Limiting**: Configure maximum failed verification attempts (default `5`) and sliding lockout window in minutes (default `15`).
    - **Authenticator Issuer Name**: Optional custom label displayed inside users' authenticator apps (defaults automatically to `OJS-<Journal Acronym>`, or site title at site level).
 3. Click **Save**.
@@ -101,14 +107,16 @@ two_factor_secret = "paste-your-64-character-random-secret-key-here"
 ### 3. User Management (Site Administrator Only)
 
 Switch to the **User Management** tab inside Plugin Settings to:
+
 - View sitewide counts of **Users with 2FA Enabled** and **Required Users Not Yet Enrolled**.
-- Search users by username, full name, or email, and filter by status (*All*, *2FA Enabled*, *2FA Disabled*, *Required — Not Yet Enrolled*).
+- Search users by username, full name, or email, and filter by status (_All_, _2FA Enabled_, _2FA Disabled_, _Required — Not Yet Enrolled_).
 - Click **Reset 2FA** to clear a user's authenticator configuration, backup codes, trusted browsers, and active sessions (sends `TFA_ADMIN_RESET` email).
 - Click **Revoke Browsers** to revoke all trusted browsers for a user.
 
 ### 4. User Profile Settings
 
 Any authenticated user can manage their 2FA settings via **Profile → Security (2FA)**:
+
 - Enable 2FA (QR code + manual Base32 secret + OTP verification -> 10 one-time backup codes + `.txt` download).
 - Regenerate Backup Codes (requires current password + current TOTP code).
 - Reconfigure Authenticator App (requires current password + current TOTP code; revokes prior trusted browsers and invalidates other active sessions).

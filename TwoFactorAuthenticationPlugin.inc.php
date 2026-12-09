@@ -37,6 +37,9 @@ class TwoFactorAuthenticationPlugin extends GenericPlugin {
 	/** @var string Email template key when an administrator resets a user's 2FA */
 	const EMAIL_KEY_ADMIN_RESET = 'TFA_ADMIN_RESET';
 
+	/** @var string Email template key for 6-digit email OTP verification codes */
+	const EMAIL_KEY_OTP_CODE = 'TFA_EMAIL_OTP_CODE';
+
 	/** @var string Trusted browser cookie name */
 	const TRUSTED_BROWSER_COOKIE = 'ojs_2fa_trust';
 
@@ -94,6 +97,7 @@ class TwoFactorAuthenticationPlugin extends GenericPlugin {
 			$this->import('classes.EmailNotificationService');
 			$this->import('classes.BackupCodeService');
 			$this->import('classes.TrustedBrowserService');
+			$this->import('classes.EmailOtpService');
 			$this->import('classes.TwoFactorAuthenticationService');
 
 			$encryptionService = new EncryptionService();
@@ -102,6 +106,7 @@ class TwoFactorAuthenticationPlugin extends GenericPlugin {
 			$emailNotificationService = new EmailNotificationService($this);
 			$backupCodeService = new BackupCodeService($dao, $emailNotificationService);
 			$trustedBrowserService = new TrustedBrowserService($dao, $encryptionService, $emailNotificationService);
+			$emailOtpService = new EmailOtpService($dao, $encryptionService, $emailNotificationService);
 
 			$this->_service = new TwoFactorAuthenticationService(
 				$this,
@@ -111,7 +116,8 @@ class TwoFactorAuthenticationPlugin extends GenericPlugin {
 				$qrCodeGenerator,
 				$backupCodeService,
 				$trustedBrowserService,
-				$emailNotificationService
+				$emailNotificationService,
+				$emailOtpService
 			);
 		}
 
@@ -369,6 +375,9 @@ class TwoFactorAuthenticationPlugin extends GenericPlugin {
 			'required_roles' => json_encode(array()),
 			'trusted_browser_duration' => (string) self::DEFAULT_TRUSTED_BROWSER_DAYS,
 			'custom_duration_days' => (string) self::DEFAULT_TRUSTED_BROWSER_DAYS,
+			'disable_trusted_browser_for_admins' => '0',
+			'enable_email_otp' => '1',
+			'require_totp_for_admins' => '1',
 			'max_attempts' => (string) self::DEFAULT_MAX_ATTEMPTS,
 			'lockout_window_minutes' => (string) self::DEFAULT_LOCKOUT_WINDOW_MINUTES,
 		));
@@ -438,6 +447,7 @@ class TwoFactorAuthenticationPlugin extends GenericPlugin {
 			self::EMAIL_KEY_TRUSTED_BROWSER_ADDED,
 			self::EMAIL_KEY_TRUSTED_BROWSER_REVOKED,
 			self::EMAIL_KEY_ADMIN_RESET,
+			self::EMAIL_KEY_OTP_CODE,
 		);
 	}
 

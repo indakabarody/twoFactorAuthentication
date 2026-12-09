@@ -27,6 +27,9 @@ msgstr "Trusted Browser Duration"
 msgid "plugins.generic.twoFactorAuthentication.settings.trustedBrowserDescription"
 msgstr "Specify how long a browser marked as trusted may bypass the second-factor verification prompt."
 
+msgid "plugins.generic.twoFactorAuthentication.settings.durationDisabled"
+msgstr "Disabled (require 2FA on every login)"
+
 msgid "plugins.generic.twoFactorAuthentication.settings.durationDays"
 msgstr "{$days} days"
 
@@ -35,6 +38,12 @@ msgstr "Custom duration"
 
 msgid "plugins.generic.twoFactorAuthentication.settings.customDurationDays"
 msgstr "Custom Duration (days, 1–365)"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.disableTrustedForAdmins"
+msgstr "Disable Trusted Browser for Site Administrators"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.disableTrustedForAdminsHelp"
+msgstr "Recommended for production sites. Site Administrators will always be required to enter a second-factor code on every login."
 
 msgid "plugins.generic.twoFactorAuthentication.settings.securityOptions"
 msgstr "Security & Rate Limiting"
@@ -413,3 +422,69 @@ msgstr "The encryption key must be at least 16 characters long."
 
 msgid "plugins.generic.twoFactorAuthentication.error.encryptionKeyAlreadyActive"
 msgstr "An active encryption key is already in use by enrolled users and cannot be overwritten from the UI."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.authenticationMethods"
+msgstr "Authentication Methods"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.authenticationMethodsDescription"
+msgstr "Choose which second-factor verification methods are permitted for users across this installation. Authenticator App (TOTP) is always available."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.enableEmailOtp"
+msgstr "Allow 6-digit Email Verification Code (Email OTP)"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.enableEmailOtpHelp"
+msgstr "Allows users to receive a single-use 6-digit verification code via email instead of using an authenticator app."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.requireTotpForAdmins"
+msgstr "Require Authenticator App (TOTP) for Site Administrators"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.requireTotpForAdminsHelp"
+msgstr "Recommended for production sites. Site Administrators will not be permitted to use Email OTP and must use an authenticator app."
+
+msgid "plugins.generic.twoFactorAuthentication.verify.enterEmailCode"
+msgstr "A 6-digit verification code has been sent to your registered email address. Enter the code below (or use a one-time backup code) to continue."
+
+msgid "plugins.generic.twoFactorAuthentication.verify.resendEmailCode"
+msgstr "Resend Verification Code"
+
+msgid "plugins.generic.twoFactorAuthentication.verify.emailCodeResent"
+msgstr "A new 6-digit verification code has been sent to your email address."
+
+msgid "plugins.generic.twoFactorAuthentication.setup.emailOtpAlternativeTitle"
+msgstr "Or Use Email Verification Code"
+
+msgid "plugins.generic.twoFactorAuthentication.setup.emailOtpAlternativeDescription"
+msgstr "If you prefer not to use an authenticator app, you can receive a 6-digit one-time verification code at your registered email address on each login."
+
+msgid "plugins.generic.twoFactorAuthentication.setup.useEmailOtp"
+msgstr "Enable Email Verification Code"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.methodEmailOtp"
+msgstr "Email Verification Code (6-digit Email OTP)"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.enableEmailOtp"
+msgstr "Enable via Email Code"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.sendEmailCode"
+msgstr "Send Verification Code to Email"
+
+msgid "plugins.generic.twoFactorAuthentication.error.emailOtpNotAllowed"
+msgstr "Email verification codes are not permitted for your account under the current site policy."
+
+msgid "plugins.generic.twoFactorAuthentication.error.emailOtpCooldown"
+msgstr "Please wait a moment before requesting another verification code."
+
+msgid "plugins.generic.twoFactorAuthentication.error.emailOtpSendFailed"
+msgstr "Unable to send the verification code email. Please try again or contact the site administrator."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.switchToTotp"
+msgstr "Switch to Authenticator App (TOTP)"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.currentEmailOtp"
+msgstr "6-Digit Email Verification Code"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.activeMethod"
+msgstr "Active Method"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.emailReauthHint"
+msgstr "Step 1: Send a 6-digit verification code to your email, then enter it below."

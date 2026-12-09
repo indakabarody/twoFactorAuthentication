@@ -15,6 +15,12 @@
 
 class TwoFactorAuthenticationService {
 
+	/** @var string Two-factor method: RFC 6238 Authenticator App (TOTP) */
+	const METHOD_TOTP = 'totp';
+
+	/** @var string Two-factor method: 6-digit Email OTP */
+	const METHOD_EMAIL = 'email';
+
 	/** @var string Session key storing pending 2FA challenge metadata (pre-authenticated) */
 	const SESSION_PENDING = 'tfa_pending_auth';
 
@@ -72,6 +78,9 @@ class TwoFactorAuthenticationService {
 	/** @var EmailNotificationService|null */
 	protected $_emailNotificationService;
 
+	/** @var EmailOtpService|null */
+	protected $_emailOtpService;
+
 	/**
 	 * Constructor.
 	 *
@@ -83,6 +92,7 @@ class TwoFactorAuthenticationService {
 	 * @param BackupCodeService|null $backupCodeService
 	 * @param TrustedBrowserService|null $trustedBrowserService
 	 * @param EmailNotificationService|null $emailNotificationService
+	 * @param EmailOtpService|null $emailOtpService
 	 */
 	public function __construct(
 		TwoFactorAuthenticationPlugin $plugin,
@@ -92,7 +102,8 @@ class TwoFactorAuthenticationService {
 		QrCodeGenerator $qrCodeGenerator,
 		$backupCodeService = null,
 		$trustedBrowserService = null,
-		$emailNotificationService = null
+		$emailNotificationService = null,
+		$emailOtpService = null
 	) {
 		$this->_plugin = $plugin;
 		$this->_dao = $dao;
@@ -102,6 +113,7 @@ class TwoFactorAuthenticationService {
 		$this->_backupCodeService = $backupCodeService;
 		$this->_trustedBrowserService = $trustedBrowserService;
 		$this->_emailNotificationService = $emailNotificationService;
+		$this->_emailOtpService = $emailOtpService;
 	}
 
 	/**
@@ -151,6 +163,82 @@ class TwoFactorAuthenticationService {
 	 */
 	public function getEmailNotificationService() {
 		return $this->_emailNotificationService;
+	}
+
+	/**
+	 * @return EmailOtpService|null
+	 */
+	public function getEmailOtpService() {
+		return $this->_emailOtpService;
+	}
+
+	/**
+	 * Return the active 2FA method configured for a user ('totp' or 'email').
+	 *
+	 * @param int $userId
+	 * @return string
+	 */
+	public function getUserMethod($userId) {
+		$record = $this->_dao->getUserAuth((int) $userId);
+		if ($record && isset($record['preferred_method']) && $record['preferred_method'] === self::METHOD_EMAIL) {
+			return self::METHOD_EMAIL;
+		}
+		return self::METHOD_TOTP;
+	}
+
+	/**
+	 * Enable 6-digit Email OTP as the user's active 2FA method.
+	 * Generates 10 one-time backup codes and sends confirmation email.
+	 *
+	 * @param User $user
+	 * @param PKPRequest $request
+	 * @return array ['success' => bool, 'error' => string|null, 'backupCodes' => array]
+	 */
+	public function enableEmailOtp($user, $request) {
+		$userId = (int) $user->getId();
+
+		if (!$this->_encryptionService->isConfigured()) {
+			return array(
+				'success' => false,
+				'error' => 'plugins.generic.twoFactorAuthentication.error.encryptionKeyMissing',
+				'backupCodes' => array(),
+			);
+		}
+
+		if (!$this->_emailOtpService || !$this->_emailOtpService->isAllowedForUser($userId)) {
+			return array(
+				'success' => false,
+				'error' => 'plugins.generic.twoFactorAuthentication.error.emailOtpNotAllowed',
+				'backupCodes' => array(),
+			);
+		}
+
+		$now = Core::getCurrentDate();
+		$this->_dao->upsertUserAuth(
+			$userId,
+			'',
+			true,
+			$now,
+			$now,
+			null,
+			self::METHOD_EMAIL
+		);
+
+		$plaintextBackupCodes = array();
+		if ($this->_backupCodeService) {
+			$plaintextBackupCodes = $this->_backupCodeService->generateAndStoreCodes($userId);
+			$this->storeFlashBackupCodes($userId, $plaintextBackupCodes);
+		}
+
+		if ($this->_emailNotificationService) {
+			$this->_emailNotificationService->sendEnabledNotification($user, $request);
+		}
+
+		return array(
+			'success' => true,
+			'error' => null,
+			'backupCodes' => $plaintextBackupCodes,
+		);
 	}
 
 	/**
@@ -664,6 +752,7 @@ class TwoFactorAuthenticationService {
 		}
 
 		$this->_dao->recordAttempt($userId, $attemptType, true, $ipAddress);
+		$this->_dao->purgeOldAttempts(30);
 		return array(
 			'success' => true,
 			'error' => null,
@@ -691,9 +780,27 @@ class TwoFactorAuthenticationService {
 			);
 		}
 
-		// Try TOTP first when input looks like a 6-digit numeric code
+		// Try primary 6-digit numeric code (Email OTP or TOTP depending on user's configured method)
 		$digitsOnly = preg_replace('/[\s\-]+/', '', $trimmed);
 		if (preg_match('/^\d{6}$/', $digitsOnly)) {
+			if ($this->getUserMethod($userId) === self::METHOD_EMAIL) {
+				if ($this->_emailOtpService && $this->_emailOtpService->verifyAndConsume($userId, $digitsOnly)) {
+					$this->_dao->recordAttempt($userId, 'email_otp', true, $ipAddress);
+					$this->_dao->purgeOldAttempts(30);
+					return array(
+						'success' => true,
+						'method' => 'email_otp',
+						'error' => null,
+					);
+				}
+				$this->_dao->recordAttempt($userId, 'email_otp', false, $ipAddress);
+				return array(
+					'success' => false,
+					'method' => null,
+					'error' => 'plugins.generic.twoFactorAuthentication.error.invalidCode',
+				);
+			}
+
 			$totpResult = $this->verifyUserTotp($userId, $digitsOnly, $ipAddress, 'totp');
 			if ($totpResult['success']) {
 				return array(
@@ -762,9 +869,20 @@ class TwoFactorAuthenticationService {
 		}
 
 		if ($this->isUserTwoFactorEnabled($userId)) {
-			$totpCheck = $this->verifyUserTotp($userId, (string) $otpCode, $ipAddress, 'reauth');
-			if (!$totpCheck['success']) {
-				return $totpCheck;
+			if ($this->getUserMethod($userId) === self::METHOD_EMAIL) {
+				if (!$this->_emailOtpService || !$this->_emailOtpService->verifyAndConsume($userId, (string) $otpCode)) {
+					$this->_dao->recordAttempt($userId, 'reauth', false, $ipAddress);
+					return array(
+						'success' => false,
+						'error' => 'plugins.generic.twoFactorAuthentication.error.invalidCode',
+					);
+				}
+				$this->_dao->recordAttempt($userId, 'reauth', true, $ipAddress);
+			} else {
+				$totpCheck = $this->verifyUserTotp($userId, (string) $otpCode, $ipAddress, 'reauth');
+				if (!$totpCheck['success']) {
+					return $totpCheck;
+				}
 			}
 		} else {
 			$this->_dao->recordAttempt($userId, 'reauth', true, $ipAddress);
@@ -865,6 +983,9 @@ class TwoFactorAuthenticationService {
 			'required_roles' => $this->getRequiredRoleIds(),
 			'trusted_browser_duration' => $durationSetting,
 			'custom_duration_days' => max(1, min(365, $customDays)),
+			'disable_trusted_browser_for_admins' => (string) $this->_dao->getSetting('disable_trusted_browser_for_admins', '0') === '1',
+			'enable_email_otp' => (string) $this->_dao->getSetting('enable_email_otp', '1') === '1',
+			'require_totp_for_admins' => (string) $this->_dao->getSetting('require_totp_for_admins', '1') === '1',
 			'max_attempts' => $rateConfig['maxAttempts'],
 			'lockout_window_minutes' => $rateConfig['windowMinutes'],
 			'issuer_name' => (string) $this->_dao->getSetting('issuer_name', ''),
@@ -888,7 +1009,10 @@ class TwoFactorAuthenticationService {
 		$customDurationDays,
 		$maxAttempts,
 		$lockoutWindowMinutes,
-		$issuerName = ''
+		$issuerName = '',
+		$disableTrustedForAdmins = false,
+		$enableEmailOtp = true,
+		$requireTotpForAdmins = true
 	) {
 		// Validate role IDs strictly against OJS 3.3 Application::getRoleNames()
 		$validRoleIds = array_keys(Application::getRoleNames(false));
@@ -901,7 +1025,7 @@ class TwoFactorAuthenticationService {
 		}
 		$cleanRoles = array_values(array_unique($cleanRoles));
 
-		$allowedDurations = array('1', '7', '14', '30', '60', '90', 'custom');
+		$allowedDurations = array('0', '1', '7', '14', '30', '60', '90', 'custom');
 		$trustedDuration = (string) $trustedDuration;
 		if (!in_array($trustedDuration, $allowedDurations, true)) {
 			return array(
@@ -926,6 +1050,9 @@ class TwoFactorAuthenticationService {
 		$this->_dao->setSetting('required_roles', json_encode($cleanRoles));
 		$this->_dao->setSetting('trusted_browser_duration', $trustedDuration);
 		$this->_dao->setSetting('custom_duration_days', (string) $customDays);
+		$this->_dao->setSetting('disable_trusted_browser_for_admins', $disableTrustedForAdmins ? '1' : '0');
+		$this->_dao->setSetting('enable_email_otp', $enableEmailOtp ? '1' : '0');
+		$this->_dao->setSetting('require_totp_for_admins', $requireTotpForAdmins ? '1' : '0');
 		$this->_dao->setSetting('max_attempts', (string) $maxAttempts);
 		$this->_dao->setSetting('lockout_window_minutes', (string) $lockoutWindowMinutes);
 		$this->_dao->setSetting('issuer_name', $issuerName);

@@ -57,14 +57,19 @@ class TrustedBrowserService {
 
 	/**
 	 * Return the active trusted browser lifetime in days based on global plugin settings.
+	 * Returns 0 when the Trusted Browser feature is disabled globally.
 	 *
-	 * @return int Number of days (1..365)
+	 * @return int Number of days (0 = disabled, or 1..365)
 	 */
 	public function getConfiguredDurationDays() {
 		$durationSetting = (string) $this->_dao->getSetting(
 			'trusted_browser_duration',
 			(string) TwoFactorAuthenticationPlugin::DEFAULT_TRUSTED_BROWSER_DAYS
 		);
+
+		if ($durationSetting === '0') {
+			return 0;
+		}
 
 		if ($durationSetting === 'custom') {
 			$customDays = (int) $this->_dao->getSetting(
@@ -83,6 +88,36 @@ class TrustedBrowserService {
 	}
 
 	/**
+	 * Check whether Trusted Browser is disabled for Site Administrators.
+	 *
+	 * @return boolean
+	 */
+	public function isDisabledForSiteAdmins() {
+		return (string) $this->_dao->getSetting('disable_trusted_browser_for_admins', '0') === '1';
+	}
+
+	/**
+	 * Determine whether the Trusted Browser feature is permitted for a given user ID.
+	 *
+	 * @param int $userId
+	 * @return boolean
+	 */
+	public function isAllowedForUser($userId) {
+		if ($this->getConfiguredDurationDays() <= 0) {
+			return false;
+		}
+
+		if ($this->isDisabledForSiteAdmins() && (int) $userId > 0) {
+			$roleDao = DAORegistry::getDAO('RoleDAO'); /** @var RoleDAO $roleDao */
+			if ($roleDao && $roleDao->userHasRole(CONTEXT_SITE, (int) $userId, ROLE_ID_SITE_ADMIN)) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
 	 * Register the current browser as trusted for the given user and issue a secure cookie.
 	 *
 	 * @param User $user
@@ -91,6 +126,10 @@ class TrustedBrowserService {
 	 */
 	public function trustCurrentBrowser($user, $request) {
 		$userId = (int) $user->getId();
+		if (!$this->isAllowedForUser($userId)) {
+			return 0;
+		}
+
 		$days = $this->getConfiguredDurationDays();
 		$expiresTimestamp = time() + ($days * 86400);
 		$expiresAt = Core::getCurrentDate($expiresTimestamp);
@@ -103,7 +142,12 @@ class TrustedBrowserService {
 
 		$selector = bin2hex(random_bytes(16));   // 32 hex chars (128 bits)
 		$validator = bin2hex(random_bytes(32));  // 64 hex chars (256 bits)
-		$validatorHash = $this->_encryptionService->hashTrustedDeviceValidator($validator);
+		try {
+			$validatorHash = $this->_encryptionService->hashTrustedDeviceValidator($validator);
+		} catch (RuntimeException $e) {
+			// Fail closed if server encryption key is unavailable
+			return 0;
+		}
 		$deviceName = $this->parseDeviceName((string) $request->getUserAgent());
 
 		$deviceId = $this->_dao->insertTrustedDevice(
@@ -139,18 +183,27 @@ class TrustedBrowserService {
 	 * @return boolean True if a valid, non-expired trusted browser token matches this user
 	 */
 	public function validateCookie($userId, $request) {
+		$userId = (int) $userId;
+		if (!$this->isAllowedForUser($userId)) {
+			return false;
+		}
+
 		$parts = $this->_parseCookie();
 		if ($parts === null) {
 			return false;
 		}
 
-		$userId = (int) $userId;
 		$device = $this->_dao->getActiveTrustedDeviceBySelector($parts['selector'], $userId);
 		if (!$device) {
 			return false;
 		}
 
-		$computedHash = $this->_encryptionService->hashTrustedDeviceValidator($parts['validator']);
+		try {
+			$computedHash = $this->_encryptionService->hashTrustedDeviceValidator($parts['validator']);
+		} catch (RuntimeException $e) {
+			// Fail closed if server encryption key is unavailable
+			return false;
+		}
 		if (!hash_equals($device['validator_hash'], $computedHash)) {
 			// Selector matched user_id but validator did not -> possible tampering; revoke record & cookie
 			$this->_dao->deleteTrustedDevice((int) $device['trusted_device_id'], $userId);

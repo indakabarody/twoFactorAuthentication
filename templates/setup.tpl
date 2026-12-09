@@ -96,6 +96,23 @@
 					</form>
 				</div>
 			</div>
+
+			{if $allowEmailOtp}
+				<div class="tfa-setup-step" style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #ddd;">
+					<h2>{translate key="plugins.generic.twoFactorAuthentication.setup.emailOtpAlternativeTitle"}</h2>
+					<p class="tfa-description">
+						{translate key="plugins.generic.twoFactorAuthentication.setup.emailOtpAlternativeDescription"}
+					</p>
+					<form class="cmp_form tfa-form" id="tfaEnableEmailOtpForm" method="post" action="{$enableEmailOtpUrl|escape}">
+						{csrf}
+						<div class="buttons tfa-actions">
+							<button class="submit tfa-btn" type="submit">
+								{translate key="plugins.generic.twoFactorAuthentication.setup.useEmailOtp"}
+							</button>
+						</div>
+					</form>
+				</div>
+			{/if}
 		{else}
 			<div class="buttons tfa-actions">
 				<a href="{$cancelUrl|escape}" class="tfa-link-secondary">

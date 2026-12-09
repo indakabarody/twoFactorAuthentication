@@ -113,3 +113,12 @@ msgstr ""
 
 msgid "emails.tfaAdminReset.description"
 msgstr "Sent to a user when a site administrator resets their two-factor authentication."
+
+msgid "emails.tfaEmailOtpCode.subject"
+msgstr "Your Two-Factor Authentication Verification Code"
+
+msgid "emails.tfaEmailOtpCode.body"
+msgstr "Dear {$userFullName},<br />\n<br />\nUse the following 6-digit verification code to complete your login to {$siteName}:<br />\n<br />\n<strong>{$verificationCode}</strong><br />\n<br />\nThis code will expire in {$expiresMinutes} minutes and can only be used once.<br />\n<br />\nDate/Time: {$timestamp}<br />\nIP Address: {$ipAddress}<br />\n<br />\nIf you did not attempt to sign in, please change your password immediately."
+
+msgid "emails.tfaEmailOtpCode.description"
+msgstr "This email sends a one-time 6-digit verification code when a user signs in using Email OTP Two-Factor Authentication."

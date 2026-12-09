@@ -566,3 +566,24 @@
 		max-width: 100% !important;
 	}
 }
+
+/* Contextual Email OTP re-authentication helper bar inside collapsible panels */
+.tfa-email-reauth-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding: 0.75rem 1rem;
+	margin-bottom: 1rem;
+	background: #f8f9fa;
+	border: 1px solid #d9dee3;
+	border-left: 4px solid #006798;
+	border-radius: 3px;
+}
+
+.tfa-email-reauth-hint {
+	font-size: 0.9em;
+	color: #222;
+	line-height: 1.4;
+}

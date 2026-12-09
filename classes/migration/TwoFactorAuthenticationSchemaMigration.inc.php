@@ -30,6 +30,7 @@ class TwoFactorAuthenticationSchemaMigration extends Migration {
 			Capsule::schema()->create('user_two_factor_auth', function (Blueprint $table) use ($supportsUserForeignKey) {
 				$table->bigInteger('user_id');
 				$table->text('secret_encrypted');
+				$table->string('preferred_method', 16)->default('totp');
 				$table->smallInteger('is_enabled')->default(0);
 				$table->datetime('enrollment_verified_at')->nullable();
 				$table->datetime('enabled_at')->nullable();
@@ -46,6 +47,10 @@ class TwoFactorAuthenticationSchemaMigration extends Migration {
 						->on('users')
 						->onDelete('cascade');
 				}
+			});
+		} elseif (!Capsule::schema()->hasColumn('user_two_factor_auth', 'preferred_method')) {
+			Capsule::schema()->table('user_two_factor_auth', function (Blueprint $table) {
+				$table->string('preferred_method', 16)->default('totp')->after('secret_encrypted');
 			});
 		}
 
@@ -117,6 +122,28 @@ class TwoFactorAuthenticationSchemaMigration extends Migration {
 			});
 		}
 
+		if (!Capsule::schema()->hasTable('user_two_factor_email_codes')) {
+			Capsule::schema()->create('user_two_factor_email_codes', function (Blueprint $table) use ($supportsUserForeignKey) {
+				$table->bigInteger('email_code_id')->autoIncrement();
+				$table->bigInteger('user_id');
+				$table->string('code_hash', 64);
+				$table->datetime('expires_at');
+				$table->datetime('used_at')->nullable();
+				$table->datetime('created_at');
+
+				$table->index(array('user_id'), 'user_tfa_email_codes_user_id');
+				$table->index(array('expires_at'), 'user_tfa_email_codes_expires');
+				$table->index(array('user_id', 'used_at', 'expires_at'), 'user_tfa_email_codes_active');
+
+				if ($supportsUserForeignKey) {
+					$table->foreign('user_id', 'user_tfa_email_codes_user_id_fk')
+						->references('user_id')
+						->on('users')
+						->onDelete('cascade');
+				}
+			});
+		}
+
 		if (!Capsule::schema()->hasTable('two_factor_settings')) {
 			Capsule::schema()->create('two_factor_settings', function (Blueprint $table) {
 				$table->string('setting_name', 255);
@@ -134,6 +161,7 @@ class TwoFactorAuthenticationSchemaMigration extends Migration {
 	 */
 	public function down() {
 		$tables = array(
+			'user_two_factor_email_codes',
 			'user_two_factor_attempts',
 			'user_two_factor_trusted_devices',
 			'user_two_factor_backup_codes',

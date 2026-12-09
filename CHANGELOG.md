@@ -4,6 +4,25 @@ All notable changes to the **Two-Factor Authentication (`twoFactorAuthentication
 
 Copyright (c) 2026 Indaka Barody.
 
+## [1.1.0.0] - 2026-12-09
+
+### Added
+- **6-Digit Email OTP Authentication** (`EmailOtpService`):
+  - Single-use 6-digit verification codes generated via CSPRNG `random_int()`, stored strictly as keyed HMAC-SHA256 digests bound to `user_id` in the new `user_two_factor_email_codes` table.
+  - 10-minute expiration window, atomic single-use consumption, 60-second resend cooldown, and hourly dispatch cap (6/hour) to prevent email flooding.
+  - Automatic code dispatch on login for Email OTP users, POST+CSRF resend endpoint (`resendEmailCode`), mandatory enrollment option (`enableEmailOtp`), and profile tab support (`enableEmailOtp`, `sendReauthEmailCode`).
+  - New localized email template `TFA_EMAIL_OTP_CODE` (`en_US` and `id_ID`).
+  - Site Administrator policy controls to enable/disable Email OTP globally (`enable_email_otp`) and require TOTP for Site Administrators (`require_totp_for_admins`).
+- **Trusted Browser Hardening**:
+  - Added `Disabled` (`0` days) option to globally disable "Remember This Browser".
+  - Added **Disable Trusted Browser for Site Administrators** (`disable_trusted_browser_for_admins`) policy option.
+- **Automated Security Unit Tests** (`tests/SecurityUnitTest.php`): 26 standalone unit tests covering RFC 6238 TOTP vectors, AES-256-GCM + AAD binding, fail-closed HMAC, Trusted Browser policies, and Email OTP lifecycle.
+
+### Changed
+- `EncryptionService::hashTrustedDeviceValidator()` now fails closed (throws `RuntimeException`) when no server encryption key is configured instead of falling back to unkeyed SHA-256.
+- `TwoFactorAuthenticationService` now opportunistically purges `user_two_factor_attempts` records older than 30 days upon successful verification.
+- Idempotent schema migration (`TwoFactorAuthenticationSchemaMigration`) adds `preferred_method` column to `user_two_factor_auth` and creates `user_two_factor_email_codes` on upgrade.
+
 ## [1.0.0.0] - 2026-12-09
 
 ### Added

@@ -140,6 +140,75 @@ class TwoFactorProfileTabHandler extends Handler {
 	}
 
 	/**
+	 * Enable 6-digit Email OTP as the user's 2FA method from the profile security tab.
+	 *
+	 * @param array $args
+	 * @param PKPRequest $request
+	 * @return JSONMessage
+	 */
+	public function enableEmailOtp($args, $request) {
+		if (!$request->isPost() || !$request->checkCSRF()) {
+			return $this->_renderTab($request, 'plugins.generic.twoFactorAuthentication.error.invalidCsrf');
+		}
+
+		$user = $request->getUser();
+		$service = $this->_getPlugin()->getService();
+
+		if ($service->isUserTwoFactorEnabled($user->getId())) {
+			return $this->_renderTab($request);
+		}
+
+		$result = $service->enableEmailOtp($user, $request);
+		if (!$result['success']) {
+			return $this->_renderTab($request, $result['error']);
+		}
+
+		$service->markSessionVerified($user->getId());
+
+		return $this->_renderTab(
+			$request,
+			null,
+			'plugins.generic.twoFactorAuthentication.profile.enabledSuccess',
+			array(
+				'newBackupCodes' => $result['backupCodes'],
+			)
+		);
+	}
+
+	/**
+	 * Send a 6-digit email verification code for re-authentication in the profile security tab.
+	 *
+	 * @param array $args
+	 * @param PKPRequest $request
+	 * @return JSONMessage
+	 */
+	public function sendReauthEmailCode($args, $request) {
+		if (!$request->isPost() || !$request->checkCSRF()) {
+			return $this->_renderTab($request, 'plugins.generic.twoFactorAuthentication.error.invalidCsrf');
+		}
+
+		$user = $request->getUser();
+		$service = $this->_getPlugin()->getService();
+		$emailOtpService = $service->getEmailOtpService();
+		if (!$emailOtpService || $service->getUserMethod($user->getId()) !== TwoFactorAuthenticationService::METHOD_EMAIL) {
+			return $this->_renderTab($request, 'plugins.generic.twoFactorAuthentication.error.emailOtpNotAllowed');
+		}
+
+		$openPanel = (string) $request->getUserVar('openPanel');
+		if (!in_array($openPanel, array('regenerate', 'reconfigure', 'disable'), true)) {
+			$openPanel = null;
+		}
+		$extra = $openPanel ? array('openPanel' => $openPanel) : array();
+
+		$sendResult = $emailOtpService->sendVerificationCode($user, $request, true);
+		if (!$sendResult['success']) {
+			return $this->_renderTab($request, $sendResult['error'], null, $extra);
+		}
+
+		return $this->_renderTab($request, null, 'plugins.generic.twoFactorAuthentication.verify.emailCodeResent', $extra);
+	}
+
+	/**
 	 * Re-authenticate user (password + current TOTP) and begin authenticator reconfiguration.
 	 *
 	 * @param array $args
@@ -371,6 +440,9 @@ class TwoFactorProfileTabHandler extends Handler {
 		$remainingBackupCodes = $isEnabled ? $dao->countUnusedBackupCodes($userId) : 0;
 		$trustedBrowserService = $service->getTrustedBrowserService();
 		$trustedDevices = $trustedBrowserService ? $trustedBrowserService->getActiveDevicesForUser($userId) : array();
+		$emailOtpService = $service->getEmailOtpService();
+		$allowEmailOtp = ($emailOtpService !== null && $emailOtpService->isAllowedForUser($userId));
+		$activeMethod = $isEnabled ? $service->getUserMethod($userId) : null;
 
 		$componentName = 'plugins.generic.twoFactorAuthentication.controllers.tab.TwoFactorProfileTabHandler';
 		$dispatcher = $request->getDispatcher();
@@ -379,6 +451,8 @@ class TwoFactorProfileTabHandler extends Handler {
 		$templateMgr->assign(array(
 			'tfaIsEnabled' => $isEnabled,
 			'tfaIsRequired' => $isRequired,
+			'tfaMethod' => $activeMethod,
+			'tfaAllowEmailOtp' => $allowEmailOtp,
 			'tfaEnabledAt' => $isEnabled && !empty($authRecord['enabled_at']) ? $authRecord['enabled_at'] : null,
 			'tfaRemainingBackupCodes' => $remainingBackupCodes,
 			'tfaTrustedDevices' => $trustedDevices,
@@ -394,6 +468,8 @@ class TwoFactorProfileTabHandler extends Handler {
 				'security' => $dispatcher->url($request, ROUTE_COMPONENT, null, $componentName, 'security'),
 				'startEnroll' => $dispatcher->url($request, ROUTE_COMPONENT, null, $componentName, 'startEnroll'),
 				'completeEnroll' => $dispatcher->url($request, ROUTE_COMPONENT, null, $componentName, 'completeEnroll'),
+				'enableEmailOtp' => $dispatcher->url($request, ROUTE_COMPONENT, null, $componentName, 'enableEmailOtp'),
+				'sendReauthEmailCode' => $dispatcher->url($request, ROUTE_COMPONENT, null, $componentName, 'sendReauthEmailCode'),
 				'startReconfigure' => $dispatcher->url($request, ROUTE_COMPONENT, null, $componentName, 'startReconfigure'),
 				'completeReconfigure' => $dispatcher->url($request, ROUTE_COMPONENT, null, $componentName, 'completeReconfigure'),
 				'regenerateCodes' => $dispatcher->url($request, ROUTE_COMPONENT, null, $componentName, 'regenerateCodes'),

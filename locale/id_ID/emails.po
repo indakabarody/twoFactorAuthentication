@@ -113,3 +113,12 @@ msgstr ""
 
 msgid "emails.tfaAdminReset.description"
 msgstr "Dikirim kepada pengguna ketika administrator situs mereset autentikasi dua faktor pengguna tersebut."
+
+msgid "emails.tfaEmailOtpCode.subject"
+msgstr "Kode Verifikasi Autentikasi Dua Faktor Anda"
+
+msgid "emails.tfaEmailOtpCode.body"
+msgstr "Yth. {$userFullName},<br />\n<br />\nGunakan kode verifikasi 6 digit berikut untuk menyelesaikan login Anda ke {$siteName}:<br />\n<br />\n<strong>{$verificationCode}</strong><br />\n<br />\nKode ini akan kedaluwarsa dalam {$expiresMinutes} menit dan hanya dapat digunakan satu kali.<br />\n<br />\nTanggal/Waktu: {$timestamp}<br />\nAlamat IP: {$ipAddress}<br />\n<br />\nJika Anda tidak mencoba masuk, segera ubah kata sandi Anda."
+
+msgid "emails.tfaEmailOtpCode.description"
+msgstr "Email ini mengirimkan kode verifikasi 6 digit sekali pakai saat pengguna masuk menggunakan Autentikasi Dua Faktor Email OTP."

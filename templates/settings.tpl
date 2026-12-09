@@ -99,6 +99,9 @@
 				<div class="tfa-field-grid">
 					<div class="tfa-field">
 						<select name="trustedBrowserDuration" id="tfaTrustedDuration" class="tfa-select-compact" aria-label="{translate key="plugins.generic.twoFactorAuthentication.settings.trustedBrowserDuration"}">
+							<option value="0"{if $tfaSettings.trusted_browser_duration === '0' || $tfaSettings.trusted_browser_duration === 0} selected="selected"{/if}>
+								{translate key="plugins.generic.twoFactorAuthentication.settings.durationDisabled"}
+							</option>
 							{foreach from=$tfaPresetDurations item=days}
 								<option value="{$days|escape}"{if $tfaSettings.trusted_browser_duration == $days} selected="selected"{/if}>
 									{translate key="plugins.generic.twoFactorAuthentication.settings.durationDays" days=$days}
@@ -124,6 +127,58 @@
 							value="{$tfaSettings.custom_duration_days|escape}"
 						/>
 					</div>
+				</div>
+
+				<div class="tfa-field" style="margin-top: 0.75rem;">
+					<label class="tfa-role-checkbox">
+						<input
+							type="checkbox"
+							name="disableTrustedBrowserForAdmins"
+							value="1"
+							{if $tfaSettings.disable_trusted_browser_for_admins}checked="checked"{/if}
+						/>
+						<span>{translate key="plugins.generic.twoFactorAuthentication.settings.disableTrustedForAdmins"}</span>
+					</label>
+					<p class="tfa-help">
+						{translate key="plugins.generic.twoFactorAuthentication.settings.disableTrustedForAdminsHelp"}
+					</p>
+				</div>
+			</div>
+
+			<div class="tfa-section">
+				<h3>{translate key="plugins.generic.twoFactorAuthentication.settings.authenticationMethods"}</h3>
+				<p class="tfa-description">
+					{translate key="plugins.generic.twoFactorAuthentication.settings.authenticationMethodsDescription"}
+				</p>
+
+				<div class="tfa-field">
+					<label class="tfa-role-checkbox">
+						<input
+							type="checkbox"
+							name="enableEmailOtp"
+							value="1"
+							{if $tfaSettings.enable_email_otp}checked="checked"{/if}
+						/>
+						<span>{translate key="plugins.generic.twoFactorAuthentication.settings.enableEmailOtp"}</span>
+					</label>
+					<p class="tfa-help">
+						{translate key="plugins.generic.twoFactorAuthentication.settings.enableEmailOtpHelp"}
+					</p>
+				</div>
+
+				<div class="tfa-field" style="margin-top: 0.75rem;">
+					<label class="tfa-role-checkbox">
+						<input
+							type="checkbox"
+							name="requireTotpForAdmins"
+							value="1"
+							{if $tfaSettings.require_totp_for_admins}checked="checked"{/if}
+						/>
+						<span>{translate key="plugins.generic.twoFactorAuthentication.settings.requireTotpForAdmins"}</span>
+					</label>
+					<p class="tfa-help">
+						{translate key="plugins.generic.twoFactorAuthentication.settings.requireTotpForAdminsHelp"}
+					</p>
 				</div>
 			</div>
 

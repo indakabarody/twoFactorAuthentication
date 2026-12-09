@@ -235,6 +235,16 @@ class TwoFactorLoginHandler extends LoginHandler {
 				$source,
 				$request
 			);
+
+			// Automatically dispatch a fresh 6-digit verification code on primary login
+			// (bypasses resend cooldown when a prior code was already consumed, while still enforcing hourly cap)
+			if ($service->getUserMethod($userId) === TwoFactorAuthenticationService::METHOD_EMAIL) {
+				$emailOtpService = $service->getEmailOtpService();
+				if ($emailOtpService) {
+					$emailOtpService->sendVerificationCode($user, $request, false);
+				}
+			}
+
 			$request->redirect(null, 'twoFactor', 'verify');
 			return;
 		}

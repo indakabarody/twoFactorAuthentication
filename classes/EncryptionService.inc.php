@@ -41,6 +41,9 @@ class EncryptionService {
 	/** @var string HKDF info context for trusted browser validator hashing */
 	const HKDF_INFO_TRUSTED_DEVICE = 'ojs-twoFactorAuthentication-trusted-device-v1';
 
+	/** @var string HKDF info context for email OTP code hashing */
+	const HKDF_INFO_EMAIL_OTP = 'ojs-twoFactorAuthentication-email-otp-v1';
+
 	/** @var string Subdirectory inside OJS files_dir for server-managed key storage */
 	const KEY_SUBDIR = 'twoFactorAuthentication';
 
@@ -316,19 +319,31 @@ class EncryptionService {
 
 	/**
 	 * Compute a keyed HMAC-SHA256 digest for trusted browser validators.
+	 * Fails closed (throws RuntimeException) if no server master key is configured.
 	 *
 	 * @param string $validator
 	 * @return string 64-character lowercase hex digest
+	 * @throws RuntimeException When server encryption key is not configured
 	 */
 	public function hashTrustedDeviceValidator($validator) {
-		try {
-			$masterKey = $this->_resolveMasterKey();
-			$key = $this->_deriveKey($masterKey, self::HKDF_INFO_TRUSTED_DEVICE, 32);
-			return hash_hmac('sha256', (string) $validator, $key);
-		} catch (RuntimeException $e) {
-			// Fallback to plain SHA-256 only if server master key is unavailable
-			return hash('sha256', (string) $validator);
-		}
+		$masterKey = $this->_resolveMasterKey();
+		$key = $this->_deriveKey($masterKey, self::HKDF_INFO_TRUSTED_DEVICE, 32);
+		return hash_hmac('sha256', (string) $validator, $key);
+	}
+
+	/**
+	 * Compute a keyed HMAC-SHA256 digest for a 6-digit email OTP code bound to a user ID.
+	 * Fails closed (throws RuntimeException) if no server master key is configured.
+	 *
+	 * @param string $code 6-digit numeric OTP code
+	 * @param int $userId
+	 * @return string 64-character lowercase hex digest
+	 * @throws RuntimeException When server encryption key is not configured
+	 */
+	public function hashEmailOtpCode($code, $userId) {
+		$masterKey = $this->_resolveMasterKey();
+		$key = $this->_deriveKey($masterKey, self::HKDF_INFO_EMAIL_OTP, 32);
+		return hash_hmac('sha256', (int) $userId . ':' . (string) $code, $key);
 	}
 
 	/**

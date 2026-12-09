@@ -27,6 +27,9 @@ msgstr "Masa Berlaku Browser Terpercaya"
 msgid "plugins.generic.twoFactorAuthentication.settings.trustedBrowserDescription"
 msgstr "Tentukan berapa lama browser yang ditandai sebagai terpercaya dapat melewati verifikasi faktor kedua."
 
+msgid "plugins.generic.twoFactorAuthentication.settings.durationDisabled"
+msgstr "Nonaktif (wajibkan 2FA pada setiap login)"
+
 msgid "plugins.generic.twoFactorAuthentication.settings.durationDays"
 msgstr "{$days} hari"
 
@@ -35,6 +38,12 @@ msgstr "Durasi kustom"
 
 msgid "plugins.generic.twoFactorAuthentication.settings.customDurationDays"
 msgstr "Durasi Kustom (hari, 1–365)"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.disableTrustedForAdmins"
+msgstr "Nonaktifkan Browser Terpercaya untuk Administrator Situs"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.disableTrustedForAdminsHelp"
+msgstr "Disarankan untuk situs produksi. Administrator Situs akan selalu diminta memasukkan kode faktor kedua pada setiap login."
 
 msgid "plugins.generic.twoFactorAuthentication.settings.securityOptions"
 msgstr "Keamanan & Pembatasan Percobaan"
@@ -413,3 +422,69 @@ msgstr "Kunci enkripsi minimal harus terdiri dari 16 karakter."
 
 msgid "plugins.generic.twoFactorAuthentication.error.encryptionKeyAlreadyActive"
 msgstr "Kunci enkripsi aktif sudah digunakan oleh pengguna terdaftar dan tidak dapat ditimpa melalui antarmuka."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.authenticationMethods"
+msgstr "Metode Autentikasi"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.authenticationMethodsDescription"
+msgstr "Pilih metode verifikasi faktor kedua yang diizinkan bagi pengguna di seluruh instalasi ini. Aplikasi Autentikator (TOTP) selalu tersedia."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.enableEmailOtp"
+msgstr "Izinkan Kode Verifikasi Email 6 Digit (Email OTP)"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.enableEmailOtpHelp"
+msgstr "Memungkinkan pengguna menerima kode verifikasi 6 digit sekali pakai melalui email sebagai alternatif aplikasi autentikator."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.requireTotpForAdmins"
+msgstr "Wajibkan Aplikasi Autentikator (TOTP) untuk Administrator Situs"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.requireTotpForAdminsHelp"
+msgstr "Disarankan untuk situs produksi. Administrator Situs tidak diizinkan menggunakan Email OTP dan wajib memakai aplikasi autentikator."
+
+msgid "plugins.generic.twoFactorAuthentication.verify.enterEmailCode"
+msgstr "Kode verifikasi 6 digit telah dikirim ke alamat email terdaftar Anda. Masukkan kode di bawah ini (atau gunakan kode cadangan sekali pakai) untuk melanjutkan."
+
+msgid "plugins.generic.twoFactorAuthentication.verify.resendEmailCode"
+msgstr "Kirim Ulang Kode Verifikasi"
+
+msgid "plugins.generic.twoFactorAuthentication.verify.emailCodeResent"
+msgstr "Kode verifikasi 6 digit baru telah dikirim ke alamat email Anda."
+
+msgid "plugins.generic.twoFactorAuthentication.setup.emailOtpAlternativeTitle"
+msgstr "Atau Gunakan Kode Verifikasi Email"
+
+msgid "plugins.generic.twoFactorAuthentication.setup.emailOtpAlternativeDescription"
+msgstr "Jika Anda tidak ingin menggunakan aplikasi autentikator, Anda dapat menerima kode verifikasi 6 digit sekali pakai di alamat email terdaftar setiap kali login."
+
+msgid "plugins.generic.twoFactorAuthentication.setup.useEmailOtp"
+msgstr "Aktifkan Kode Verifikasi Email"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.methodEmailOtp"
+msgstr "Kode Verifikasi Email (Email OTP 6 Digit)"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.enableEmailOtp"
+msgstr "Aktifkan via Kode Email"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.sendEmailCode"
+msgstr "Kirim Kode Verifikasi ke Email"
+
+msgid "plugins.generic.twoFactorAuthentication.error.emailOtpNotAllowed"
+msgstr "Kode verifikasi email tidak diizinkan untuk akun Anda berdasarkan kebijakan situs saat ini."
+
+msgid "plugins.generic.twoFactorAuthentication.error.emailOtpCooldown"
+msgstr "Harap tunggu sebentar sebelum meminta kode verifikasi baru."
+
+msgid "plugins.generic.twoFactorAuthentication.error.emailOtpSendFailed"
+msgstr "Gagal mengirim email kode verifikasi. Silakan coba lagi atau hubungi administrator situs."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.switchToTotp"
+msgstr "Beralih ke Aplikasi Autentikator (TOTP)"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.currentEmailOtp"
+msgstr "Kode Verifikasi Email 6 Digit"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.activeMethod"
+msgstr "Metode Aktif"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.emailReauthHint"
+msgstr "Langkah 1: Kirim kode verifikasi 6 digit ke email Anda, lalu masukkan di bawah ini."

@@ -16,8 +16,18 @@
 
 	<div class="tfa-card">
 		<p class="tfa-description">
-			{translate key="plugins.generic.twoFactorAuthentication.verify.enterCode"}
+			{if $isEmailOtpMethod}
+				{translate key="plugins.generic.twoFactorAuthentication.verify.enterEmailCode"}
+			{else}
+				{translate key="plugins.generic.twoFactorAuthentication.verify.enterCode"}
+			{/if}
 		</p>
+
+		{if $infoMessage}
+			<div class="tfa-alert tfa-alert-success" role="status">
+				{translate key=$infoMessage}
+			</div>
+		{/if}
 
 		<form class="cmp_form tfa-form" id="tfaVerifyForm" method="post" action="{$verifyUrl|escape}">
 			{csrf}
@@ -78,6 +88,15 @@
 				</div>
 			</fieldset>
 		</form>
+
+		{if $isEmailOtpMethod}
+			<form class="cmp_form tfa-form" id="tfaResendEmailCodeForm" method="post" action="{$resendEmailCodeUrl|escape}" style="margin-top: 1rem;">
+				{csrf}
+				<button class="tfa-btn" type="submit">
+					{translate key="plugins.generic.twoFactorAuthentication.verify.resendEmailCode"}
+				</button>
+			</form>
+		{/if}
 	</div>
 </div>
 
