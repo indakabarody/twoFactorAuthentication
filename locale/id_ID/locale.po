@@ -1,0 +1,415 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: twoFactorAuthentication 1.0.0.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: id_ID\n"
+
+msgid "plugins.generic.twoFactorAuthentication.name"
+msgstr "Autentikasi Dua Faktor (2FA)"
+
+msgid "plugins.generic.twoFactorAuthentication.description"
+msgstr "Menambahkan autentikasi dua faktor TOTP RFC 6238 tingkat situs, kewajiban berbasis peran, kode cadangan, browser terpercaya, dan pengelolaan administrator untuk OJS 3.3."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.title"
+msgstr "Pengaturan Autentikasi Dua Faktor"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.requiredRoles"
+msgstr "Peran yang Diwajibkan Menggunakan 2FA"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.requiredRolesDescription"
+msgstr "Pilih satu atau lebih peran yang wajib mengaktifkan autentikasi dua faktor di seluruh instalasi ini. Pengguna dengan beberapa peran mengikuti kebijakan paling ketat; jika salah satu peran pada jurnal mana pun mewajibkan 2FA, kebijakan berlaku secara global."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.trustedBrowserDuration"
+msgstr "Masa Berlaku Browser Terpercaya"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.trustedBrowserDescription"
+msgstr "Tentukan berapa lama browser yang ditandai sebagai terpercaya dapat melewati verifikasi faktor kedua."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.durationDays"
+msgstr "{$days} hari"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.durationCustom"
+msgstr "Durasi kustom"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.customDurationDays"
+msgstr "Durasi Kustom (hari, 1–365)"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.securityOptions"
+msgstr "Keamanan & Pembatasan Percobaan"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.maxAttempts"
+msgstr "Batas Maksimum Percobaan Gagal"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.lockoutWindowMinutes"
+msgstr "Jendela Pembatasan (menit)"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.issuerName"
+msgstr "Nama Penerbit Autentikator (Issuer)"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.issuerNamePlaceholder"
+msgstr "Bawaan: judul situs"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.issuerNameHelp"
+msgstr "Label opsional yang ditampilkan di aplikasi autentikator pengguna bersama identitas akun."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.saved"
+msgstr "Pengaturan Autentikasi Dua Faktor berhasil disimpan."
+
+msgid "plugins.generic.twoFactorAuthentication.setup.title"
+msgstr "Atur Autentikasi Dua Faktor"
+
+msgid "plugins.generic.twoFactorAuthentication.setup.mandatoryNotice"
+msgstr "Peran akun Anda mewajibkan penggunaan autentikasi dua faktor. Harap selesaikan pengaturan di bawah ini sebelum mengakses sistem."
+
+msgid "plugins.generic.twoFactorAuthentication.setup.step1Title"
+msgstr "Langkah 1: Hubungkan Aplikasi Autentikator"
+
+msgid "plugins.generic.twoFactorAuthentication.setup.step2Title"
+msgstr "Langkah 2: Verifikasi Kode Autentikator"
+
+msgid "plugins.generic.twoFactorAuthentication.setup.scanQrCode"
+msgstr "Pindai kode QR di bawah ini menggunakan aplikasi autentikator Anda (Google Authenticator, Microsoft Authenticator, Authy, 1Password, atau aplikasi lain yang mendukung TOTP)."
+
+msgid "plugins.generic.twoFactorAuthentication.setup.manualSecret"
+msgstr "Kunci Rahasia Manual"
+
+msgid "plugins.generic.twoFactorAuthentication.setup.manualSecretHelp"
+msgstr "Jika tidak dapat memindai kode QR, masukkan kunci rahasia Base32 ini secara manual ke aplikasi autentikator Anda (Berbasis waktu / 30 detik / 6 digit / SHA-1)."
+
+msgid "plugins.generic.twoFactorAuthentication.setup.otpInputLabel"
+msgstr "Kode Verifikasi 6 Digit"
+
+msgid "plugins.generic.twoFactorAuthentication.setup.verifyAndEnable"
+msgstr "Verifikasi & Aktifkan 2FA"
+
+msgid "plugins.generic.twoFactorAuthentication.verify.title"
+msgstr "Verifikasi Autentikasi Dua Faktor"
+
+msgid "plugins.generic.twoFactorAuthentication.verify.enterCode"
+msgstr "Masukkan kode autentikasi 6 digit dari aplikasi autentikator Anda atau kode cadangan sekali pakai."
+
+msgid "plugins.generic.twoFactorAuthentication.verify.codeLabel"
+msgstr "Kode Autentikasi atau Kode Cadangan"
+
+msgid "plugins.generic.twoFactorAuthentication.verify.codePlaceholder"
+msgstr "000000 atau XXXX-XXXX"
+
+msgid "plugins.generic.twoFactorAuthentication.verify.backupCodeHint"
+msgstr "Kehilangan akses ke perangkat autentikator? Masukkan salah satu kode cadangan 8 karakter sekali pakai Anda."
+
+msgid "plugins.generic.twoFactorAuthentication.verify.trustBrowser"
+msgstr "Percayai browser ini selama {$days} hari"
+
+msgid "plugins.generic.twoFactorAuthentication.verify.submit"
+msgstr "Verifikasi & Masuk"
+
+msgid "plugins.generic.twoFactorAuthentication.verify.cancelAndReturn"
+msgstr "Batal dan kembali ke halaman masuk"
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.title"
+msgstr "Kode Cadangan"
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.enabledBanner"
+msgstr "Autentikasi Dua Faktor kini telah aktif pada akun Anda."
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.instructions"
+msgstr "Simpan ke-10 kode cadangan sekali pakai ini di tempat yang aman. Setiap kode dapat digunakan satu kali untuk masuk jika Anda kehilangan akses ke perangkat autentikator."
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.oneTimeWarning"
+msgstr "Penting: Kode cadangan ini hanya ditampilkan satu kali dan tidak dapat dilihat kembali. Harap unduh atau simpan dengan aman sekarang."
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.downloadTxt"
+msgstr "Unduh Kode Cadangan (.txt)"
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.continue"
+msgstr "Lanjutkan"
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.txtHeader"
+msgstr "{$issuer} — Kode Cadangan Autentikasi Dua Faktor"
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.txtAccount"
+msgstr "Akun: {$username} ({$email})"
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.txtGenerated"
+msgstr "Dibuat: {$date}"
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.txtNotice"
+msgstr "Setiap kode cadangan hanya dapat digunakan satu kali. Simpan berkas ini dengan aman."
+
+msgid "plugins.generic.twoFactorAuthentication.status.enabled"
+msgstr "Aktif"
+
+msgid "plugins.generic.twoFactorAuthentication.status.disabled"
+msgstr "Nonaktif"
+
+msgid "plugins.generic.twoFactorAuthentication.status.notActivated"
+msgstr "Belum diaktifkan"
+
+msgid "plugins.generic.twoFactorAuthentication.status.requiredByPolicy"
+msgstr "Diwajibkan oleh Kebijakan Peran"
+
+msgid "plugins.generic.twoFactorAuthentication.status.requiredNotEnrolled"
+msgstr "Wajib (Belum Terdaftar)"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.tabTitle"
+msgstr "Keamanan (2FA)"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.status"
+msgstr "Status Autentikasi Dua Faktor"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.statusLabel"
+msgstr "Status"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.activationDate"
+msgstr "Tanggal Aktivasi"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.authenticatorStatus"
+msgstr "Aplikasi Autentikator"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.authenticatorConfigured"
+msgstr "Terkonfigurasi (TOTP)"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.authenticatorNotConfigured"
+msgstr "Belum dikonfigurasi"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.remainingBackupCodes"
+msgstr "Sisa Kode Cadangan"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.enable"
+msgstr "Aktifkan Autentikasi Dua Faktor"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.enableDescription"
+msgstr "Lindungi akun Anda menggunakan aplikasi autentikator TOTP selain kata sandi Anda."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.disable"
+msgstr "Nonaktifkan Autentikasi Dua Faktor"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.disableWarning"
+msgstr "Menonaktifkan autentikasi dua faktor akan menghapus perlindungan autentikator, menghapus kode cadangan, dan mencabut seluruh browser terpercaya Anda. Konfirmasikan kata sandi dan kode 6 digit saat ini untuk melanjutkan."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.requiredCannotDisable"
+msgstr "Autentikasi dua faktor diwajibkan bagi satu atau lebih peran Anda dan tidak dapat dinonaktifkan."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.manageActions"
+msgstr "Kelola Autentikasi Dua Faktor"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.regenerateCodes"
+msgstr "Buat Ulang Kode Cadangan"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.regenerateWarning"
+msgstr "Membuat ulang kode cadangan akan langsung membatalkan seluruh kode cadangan sebelumnya. Konfirmasikan kata sandi dan kode 6 digit saat ini untuk melanjutkan."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.reconfigure"
+msgstr "Konfigurasi Ulang Autentikator"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.reconfigureTitle"
+msgstr "Konfigurasi Ulang Aplikasi Autentikator"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.reconfigureWarning"
+msgstr "Konfigurasi ulang akan mengganti kunci rahasia autentikator Anda dan mencabut browser terpercaya yang ada. Konfirmasikan kata sandi dan kode 6 digit saat ini terlebih dahulu."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.reconfigureContinue"
+msgstr "Lanjut ke Kode QR Baru"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.trustedBrowsers"
+msgstr "Browser Terpercaya"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.noTrustedBrowsers"
+msgstr "Belum ada browser terpercaya yang terdaftar untuk akun Anda."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.revokeTrustedBrowser"
+msgstr "Cabut"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.revokeAllTrustedBrowsers"
+msgstr "Cabut Semua Browser Terpercaya"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.revokeAllConfirm"
+msgstr "Anda yakin ingin mencabut semua browser terpercaya? Anda akan diminta kode 2FA pada login berikutnya dari setiap browser."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.enabledSuccess"
+msgstr "Autentikasi Dua Faktor berhasil diaktifkan. Harap simpan kode cadangan Anda di bawah ini."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.disabledSuccess"
+msgstr "Autentikasi Dua Faktor telah dinonaktifkan untuk akun Anda."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.codesRegeneratedSuccess"
+msgstr "Kode cadangan baru berhasil dibuat dan seluruh kode sebelumnya kini tidak berlaku."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.reconfiguredSuccess"
+msgstr "Aplikasi autentikator Anda berhasil dikonfigurasi ulang dan browser terpercaya sebelumnya telah dicabut."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.deviceRevokedSuccess"
+msgstr "Browser terpercaya yang dipilih berhasil dicabut."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.allDevicesRevokedSuccess"
+msgstr "Seluruh browser terpercaya berhasil dicabut."
+
+msgid "plugins.generic.twoFactorAuthentication.reauth.passwordLabel"
+msgstr "Kata Sandi Saat Ini"
+
+msgid "plugins.generic.twoFactorAuthentication.reauth.otpLabel"
+msgstr "Kode Autentikator 6 Digit Saat Ini"
+
+msgid "plugins.generic.twoFactorAuthentication.trustedBrowser.device"
+msgstr "Perangkat / Browser"
+
+msgid "plugins.generic.twoFactorAuthentication.trustedBrowser.lastUsed"
+msgstr "Terakhir Digunakan"
+
+msgid "plugins.generic.twoFactorAuthentication.trustedBrowser.expiresAt"
+msgstr "Berlaku Hingga"
+
+msgid "plugins.generic.twoFactorAuthentication.trustedBrowser.currentBrowser"
+msgstr "Browser Saat Ini"
+
+msgid "plugins.generic.twoFactorAuthentication.trustedBrowser.allDevicesLabel"
+msgstr "Semua browser terpercaya ({$count})"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.encryptionMissingWarning"
+msgstr "Kunci enkripsi belum dikonfigurasi. Klik \"Buat Kunci Enkripsi\" di bawah untuk membuat kunci keamanan server secara otomatis (disimpan di luar database), atau atur OJS_TWO_FACTOR_SECRET / [security] two_factor_secret di config.inc.php."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.generateEncryptionKey"
+msgstr "Buat Kunci Enkripsi"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.encryptionGeneratedSuccess"
+msgstr "Kunci enkripsi 256-bit sisi server berhasil dibuat dan disimpan dengan aman di luar database. Autentikasi Dua Faktor kini siap digunakan."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.encryptionFallbackNotice"
+msgstr "Perhatian: Menggunakan [security] salt dari config.inc.php sebagai kunci enkripsi cadangan. Untuk keamanan optimal, konfigurasikan [security] two_factor_secret khusus atau variabel lingkungan OJS_TWO_FACTOR_SECRET."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.encryptionReadyNotice"
+msgstr "Kunci enkripsi yang dikelola server telah terkonfigurasi dengan baik (AES-256-GCM)."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.statEnabledUsers"
+msgstr "Pengguna dengan 2FA Aktif"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.statRequiredUnenrolled"
+msgstr "Pengguna Wajib Belum Terdaftar"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.tabPolicy"
+msgstr "Kebijakan & Pengaturan Keamanan"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.tabUsers"
+msgstr "Manajemen Pengguna"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.userManagementTitle"
+msgstr "Status Autentikasi Dua Faktor Pengguna"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.searchPlaceholder"
+msgstr "Cari berdasarkan username, nama, atau email..."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.filterLabel"
+msgstr "Filter berdasarkan status 2FA"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.filterAll"
+msgstr "Semua Pengguna"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.filterEnabled"
+msgstr "2FA Aktif"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.filterDisabled"
+msgstr "2FA Nonaktif"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.filterRequiredUnenrolled"
+msgstr "Wajib — Belum Terdaftar"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.noUsersFound"
+msgstr "Tidak ditemukan pengguna yang cocok."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.colUser"
+msgstr "Pengguna"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.colRoles"
+msgstr "Peran"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.colStatus"
+msgstr "Status 2FA"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.colDetails"
+msgstr "Rincian"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.codesRemaining"
+msgstr "Sisa kode cadangan: {$count}"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.trustedDevicesCount"
+msgstr "Browser terpercaya: {$count}"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.reset"
+msgstr "Reset 2FA"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.resetConfirm"
+msgstr "Reset Autentikasi Dua Faktor untuk {$username}? Kunci autentikator, kode cadangan, dan browser terpercaya mereka akan dihapus, serta notifikasi email akan dikirimkan."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.resetSuccess"
+msgstr "Autentikasi Dua Faktor berhasil direset untuk pengguna yang dipilih."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.revokeDevices"
+msgstr "Cabut Browser"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.revokeDevicesConfirm"
+msgstr "Cabut semua browser terpercaya milik {$username}?"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.revokeDevicesSuccess"
+msgstr "Seluruh browser terpercaya berhasil dicabut untuk pengguna yang dipilih."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.paginationSummary"
+msgstr "Halaman {$page} dari {$totalPages} ({$totalUsers} pengguna)"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.prevPage"
+msgstr "Sebelumnya"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.nextPage"
+msgstr "Berikutnya"
+
+msgid "plugins.generic.twoFactorAuthentication.error.invalidCode"
+msgstr "Kode autentikasi yang Anda masukkan tidak valid atau sudah kedaluwarsa. Silakan coba lagi."
+
+msgid "plugins.generic.twoFactorAuthentication.error.rateLimited"
+msgstr "Terlalu banyak percobaan verifikasi yang gagal. Silakan tunggu beberapa menit sebelum mencoba kembali."
+
+msgid "plugins.generic.twoFactorAuthentication.error.invalidCsrf"
+msgstr "Token keamanan Anda telah kedaluwarsa atau tidak valid. Silakan muat ulang halaman dan coba lagi."
+
+msgid "plugins.generic.twoFactorAuthentication.error.invalidPassword"
+msgstr "Kata sandi yang Anda masukkan salah."
+
+msgid "plugins.generic.twoFactorAuthentication.error.encryptionKeyMissing"
+msgstr "Autentikasi Dua Faktor tidak dapat dikonfigurasi karena kunci enkripsi server belum diatur. Silakan hubungi administrator situs."
+
+msgid "plugins.generic.twoFactorAuthentication.error.enrollmentExpired"
+msgstr "Sesi pengaturan Anda telah kedaluwarsa. Silakan mulai ulang proses pengaturan."
+
+msgid "plugins.generic.twoFactorAuthentication.error.decryptionFailed"
+msgstr "Tidak dapat memverifikasi konfigurasi autentikator Anda. Silakan hubungi administrator situs untuk mereset 2FA."
+
+msgid "plugins.generic.twoFactorAuthentication.error.cannotDisableRequired"
+msgstr "Autentikasi Dua Faktor tidak dapat dinonaktifkan karena akun Anda memiliki peran yang mewajibkan 2FA."
+
+msgid "plugins.generic.twoFactorAuthentication.error.notEnabled"
+msgstr "Autentikasi Dua Faktor saat ini belum diaktifkan pada akun ini."
+
+msgid "plugins.generic.twoFactorAuthentication.error.invalidDuration"
+msgstr "Harap masukkan masa berlaku browser terpercaya yang valid antara 1 hingga 365 hari."
+
+msgid "plugins.generic.twoFactorAuthentication.error.userNotFound"
+msgstr "Akun pengguna yang diminta tidak ditemukan."
+
+msgid "plugins.generic.twoFactorAuthentication.error.deviceNotFound"
+msgstr "Browser terpercaya yang dipilih tidak ditemukan atau sudah dicabut."
+
+msgid "plugins.generic.twoFactorAuthentication.error.twoFactorRequired"
+msgstr "Verifikasi Autentikasi Dua Faktor diperlukan sebelum mengakses sumber daya ini."
+
+msgid "plugins.generic.twoFactorAuthentication.error.twoFactorEnrollmentRequired"
+msgstr "Peran akun Anda mewajibkan pendaftaran Autentikasi Dua Faktor sebelum mengakses API."
+
+msgid "plugins.generic.twoFactorAuthentication.error.keyFileWriteFailed"
+msgstr "Gagal menulis berkas kunci enkripsi pada direktori files_dir OJS. Periksa izin direktori atau atur [security] two_factor_secret di config.inc.php."
+
+msgid "plugins.generic.twoFactorAuthentication.error.encryptionKeyTooShort"
+msgstr "Kunci enkripsi minimal harus terdiri dari 16 karakter."
+
+msgid "plugins.generic.twoFactorAuthentication.error.encryptionKeyAlreadyActive"
+msgstr "Kunci enkripsi aktif sudah digunakan oleh pengguna terdaftar dan tidak dapat ditimpa melalui antarmuka."

@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to the **Two-Factor Authentication (`twoFactorAuthentication`)** plugin for OJS 3.3 are documented in this file.
+
+Copyright (c) 2026 Indaka Barody.
+
+## [1.0.0.0] - 2026-12-09
+
+### Added
+- Sitewide Generic Plugin architecture for OJS 3.3 and OMP 3.3 (`isSitePlugin() === true`, `<sitewide>1</sitewide>`, `<lazy-load>1</lazy-load>`).
+- RFC 6238 TOTP authentication (6-digit, 30-second step, HMAC-SHA1, RFC 4648 Base32 secret, ±1 clock-skew window, constant-time validation, and atomic anti-replay protection via `last_used_time_step`).
+- Automatic authenticator issuer formatting (`OJS-<Journal Acronym>` / `OJS-<Path>`) with optional Site Administrator override in Plugin Settings.
+- Self-contained pure-PHP ISO/IEC 18004 QR Code SVG generator (Error Correction Level M, Versions 1–12) with zero external Composer dependencies.
+- Server-managed authenticated encryption (`EncryptionService`) using AES-256-GCM + HKDF-SHA256 + `user_id` AAD binding (with AES-256-CBC + HMAC-SHA256 fallback), supporting `OJS_TWO_FACTOR_SECRET` env, `config.inc.php [security] two_factor_secret`, and one-click server-side key file generation (`<files_dir>/twoFactorAuthentication/.encryption.key`, `0600` + `.htaccess`) directly from Plugin Settings without storing keys in the database.
+- Two-stage pre-authenticated login interception (`TwoFactorLoginHandler` & `TwoFactorAuthenticationHandler`) ensuring no OJS user session is created prior to 2FA verification or mandatory enrollment, redirecting verified editorial/author/reviewer users cleanly to `submissions`.
+- Defense-in-depth enforcement on `Dispatcher::dispatch` protecting Page, Component/AJAX, and REST API routes (including stateless JWT API key enrollment check for required roles).
+- Global role-based enforcement using official OJS 3.3 `Application::getRoleNames()` constants with multi-role and multi-journal strictest-policy evaluation.
+- Smart Reviewer Access-Key handling preserving reviewer invitation workflows while restricting access-key sessions strictly to the invited review workflow.
+- One-time backup codes (10 bcrypt-hashed codes, atomic single-use consumption, POST+CSRF `.txt` download via `ROUTE_PAGE`, and re-authenticated regeneration).
+- Trusted Browsers ("Remember This Browser") using selector-validator HMAC-SHA256 tokens, secure cookies (`HttpOnly`, `Secure`, `SameSite`), configurable preset (`1, 7, 14, 30, 60, 90` days) and custom (`1–365` days) lifetimes, tamper auto-revocation, and user/admin revocation controls.
+- Brute-force protection and sliding-window rate limiting per user and per IP address via `user_two_factor_attempts`.
+- Native OJS `MailTemplate` integration with 7 localized security email notifications (`en_US` and `id_ID`).
+- Non-destructive User Profile tab (*Security (2FA)* / *Keamanan (2FA)*) injected via scoped Smarty output filter and `TwoFactorProfileTabHandler`.
+- Site Administrator settings modal and user management panel (`TwoFactorAdminHandler`) with adoption statistics, search/filter/pagination, 2FA reset (with active session invalidation), trusted browser revocation, and one-click encryption key generation.
+- Idempotent `Illuminate\Database\Migrations\Migration` schema installation/upgrade (`TwoFactorAuthenticationSchemaMigration`), `upgrade.xml`, and CLI uninstall tool (`tools/uninstall.php`).
+- Full English (`en_US`) and Indonesian (`id_ID`) localization catalogs and scoped responsive CSS (`styles/twoFactorAuthentication.css`).
+- Security audit & 25-scenario test plan (`docs/TEST_PLAN.md`).

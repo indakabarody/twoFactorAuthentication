@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE install SYSTEM "../../../lib/pkp/dtd/install.dtd">
+
+<!--
+  * plugins/generic/twoFactorAuthentication/upgrade.xml
+  *
+  * Copyright (c) 2026 Indaka Barody.
+  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+  *
+  * Plugin upgrade descriptor file.
+  -->
+<install version="1.0.0.0">
+	<upgrade minversion="0.0.0.0" maxversion="1.0.0.0">
+		<migration class="plugins.generic.twoFactorAuthentication.classes.migration.TwoFactorAuthenticationSchemaMigration" />
+	</upgrade>
+</install>

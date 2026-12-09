@@ -1,0 +1,415 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: twoFactorAuthentication 1.0.0.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_US\n"
+
+msgid "plugins.generic.twoFactorAuthentication.name"
+msgstr "Two-Factor Authentication"
+
+msgid "plugins.generic.twoFactorAuthentication.description"
+msgstr "Adds sitewide RFC 6238 TOTP two-factor authentication, role-based enforcement, backup codes, trusted browsers, and administrator management to OJS 3.3."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.title"
+msgstr "Two-Factor Authentication Settings"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.requiredRoles"
+msgstr "Roles Required to Use 2FA"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.requiredRolesDescription"
+msgstr "Select one or more roles that must enable two-factor authentication across this installation. Users holding multiple roles follow the strictest policy; if any assigned role in any journal requires 2FA, enforcement applies sitewide."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.trustedBrowserDuration"
+msgstr "Trusted Browser Duration"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.trustedBrowserDescription"
+msgstr "Specify how long a browser marked as trusted may bypass the second-factor verification prompt."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.durationDays"
+msgstr "{$days} days"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.durationCustom"
+msgstr "Custom duration"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.customDurationDays"
+msgstr "Custom Duration (days, 1–365)"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.securityOptions"
+msgstr "Security & Rate Limiting"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.maxAttempts"
+msgstr "Maximum Failed Attempts"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.lockoutWindowMinutes"
+msgstr "Rate-Limit Window (minutes)"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.issuerName"
+msgstr "Authenticator Issuer Name"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.issuerNamePlaceholder"
+msgstr "Defaults to site title"
+
+msgid "plugins.generic.twoFactorAuthentication.settings.issuerNameHelp"
+msgstr "Optional label displayed inside users' authenticator apps alongside their account identifier."
+
+msgid "plugins.generic.twoFactorAuthentication.settings.saved"
+msgstr "Two-Factor Authentication settings have been saved."
+
+msgid "plugins.generic.twoFactorAuthentication.setup.title"
+msgstr "Set Up Two-Factor Authentication"
+
+msgid "plugins.generic.twoFactorAuthentication.setup.mandatoryNotice"
+msgstr "Your account role requires two-factor authentication. Please complete setup below before accessing the system."
+
+msgid "plugins.generic.twoFactorAuthentication.setup.step1Title"
+msgstr "Step 1: Connect Your Authenticator App"
+
+msgid "plugins.generic.twoFactorAuthentication.setup.step2Title"
+msgstr "Step 2: Verify Your Authenticator Code"
+
+msgid "plugins.generic.twoFactorAuthentication.setup.scanQrCode"
+msgstr "Scan the QR code below with your authenticator application (Google Authenticator, Microsoft Authenticator, Authy, 1Password, or any TOTP-compatible app)."
+
+msgid "plugins.generic.twoFactorAuthentication.setup.manualSecret"
+msgstr "Manual Secret Key"
+
+msgid "plugins.generic.twoFactorAuthentication.setup.manualSecretHelp"
+msgstr "If you cannot scan the QR code, enter this Base32 secret key manually into your authenticator app (Time-based / 30 seconds / 6 digits / SHA-1)."
+
+msgid "plugins.generic.twoFactorAuthentication.setup.otpInputLabel"
+msgstr "6-Digit Verification Code"
+
+msgid "plugins.generic.twoFactorAuthentication.setup.verifyAndEnable"
+msgstr "Verify & Enable 2FA"
+
+msgid "plugins.generic.twoFactorAuthentication.verify.title"
+msgstr "Two-Factor Authentication Verification"
+
+msgid "plugins.generic.twoFactorAuthentication.verify.enterCode"
+msgstr "Enter the 6-digit authentication code from your authenticator app or a one-time backup code."
+
+msgid "plugins.generic.twoFactorAuthentication.verify.codeLabel"
+msgstr "Authentication or Backup Code"
+
+msgid "plugins.generic.twoFactorAuthentication.verify.codePlaceholder"
+msgstr "000000 or XXXX-XXXX"
+
+msgid "plugins.generic.twoFactorAuthentication.verify.backupCodeHint"
+msgstr "Lost access to your authenticator? Enter one of your 8-character one-time backup codes."
+
+msgid "plugins.generic.twoFactorAuthentication.verify.trustBrowser"
+msgstr "Trust this browser for {$days} days"
+
+msgid "plugins.generic.twoFactorAuthentication.verify.submit"
+msgstr "Verify & Sign In"
+
+msgid "plugins.generic.twoFactorAuthentication.verify.cancelAndReturn"
+msgstr "Cancel and return to login"
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.title"
+msgstr "Backup Codes"
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.enabledBanner"
+msgstr "Two-Factor Authentication is now active on your account."
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.instructions"
+msgstr "Save these 10 single-use backup codes in a secure location. Each code can be used once to sign in if you lose access to your authenticator device."
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.oneTimeWarning"
+msgstr "Important: These backup codes are displayed only once and cannot be viewed again. Please download or store them safely now."
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.downloadTxt"
+msgstr "Download Backup Codes (.txt)"
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.continue"
+msgstr "Continue"
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.txtHeader"
+msgstr "{$issuer} — Two-Factor Authentication Backup Codes"
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.txtAccount"
+msgstr "Account: {$username} ({$email})"
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.txtGenerated"
+msgstr "Generated: {$date}"
+
+msgid "plugins.generic.twoFactorAuthentication.backupCodes.txtNotice"
+msgstr "Each backup code can only be used once. Store this file securely."
+
+msgid "plugins.generic.twoFactorAuthentication.status.enabled"
+msgstr "Enabled"
+
+msgid "plugins.generic.twoFactorAuthentication.status.disabled"
+msgstr "Disabled"
+
+msgid "plugins.generic.twoFactorAuthentication.status.notActivated"
+msgstr "Not activated"
+
+msgid "plugins.generic.twoFactorAuthentication.status.requiredByPolicy"
+msgstr "Required by Role Policy"
+
+msgid "plugins.generic.twoFactorAuthentication.status.requiredNotEnrolled"
+msgstr "Required (Not Enrolled)"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.tabTitle"
+msgstr "Security (2FA)"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.status"
+msgstr "Two-Factor Authentication Status"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.statusLabel"
+msgstr "Status"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.activationDate"
+msgstr "Activation Date"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.authenticatorStatus"
+msgstr "Authenticator App"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.authenticatorConfigured"
+msgstr "Configured (TOTP)"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.authenticatorNotConfigured"
+msgstr "Not configured"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.remainingBackupCodes"
+msgstr "Remaining Backup Codes"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.enable"
+msgstr "Enable Two-Factor Authentication"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.enableDescription"
+msgstr "Protect your account with a time-based one-time password (TOTP) authenticator app in addition to your password."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.disable"
+msgstr "Disable Two-Factor Authentication"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.disableWarning"
+msgstr "Disabling two-factor authentication removes authenticator protection, deletes your backup codes, and revokes all trusted browsers. Confirm your password and current 6-digit code to proceed."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.requiredCannotDisable"
+msgstr "Two-factor authentication is required for one or more of your roles and cannot be disabled."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.manageActions"
+msgstr "Manage Two-Factor Authentication"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.regenerateCodes"
+msgstr "Regenerate Backup Codes"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.regenerateWarning"
+msgstr "Generating new backup codes will immediately invalidate all previously issued backup codes. Confirm your password and current 6-digit code to continue."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.reconfigure"
+msgstr "Reconfigure Authenticator"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.reconfigureTitle"
+msgstr "Reconfigure Authenticator App"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.reconfigureWarning"
+msgstr "Reconfiguring replaces your authenticator secret key and revokes existing trusted browsers. Confirm your password and current 6-digit code first."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.reconfigureContinue"
+msgstr "Continue to New QR Code"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.trustedBrowsers"
+msgstr "Trusted Browsers"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.noTrustedBrowsers"
+msgstr "No trusted browsers are currently registered for your account."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.revokeTrustedBrowser"
+msgstr "Revoke"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.revokeAllTrustedBrowsers"
+msgstr "Revoke All Trusted Browsers"
+
+msgid "plugins.generic.twoFactorAuthentication.profile.revokeAllConfirm"
+msgstr "Are you sure you want to revoke all trusted browsers? You will be prompted for a 2FA code on your next login from every browser."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.enabledSuccess"
+msgstr "Two-Factor Authentication has been enabled. Please save your backup codes below."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.disabledSuccess"
+msgstr "Two-Factor Authentication has been disabled for your account."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.codesRegeneratedSuccess"
+msgstr "New backup codes have been generated and all previous codes are now invalid."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.reconfiguredSuccess"
+msgstr "Your authenticator app has been reconfigured and previous trusted browsers were revoked."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.deviceRevokedSuccess"
+msgstr "The selected trusted browser has been revoked."
+
+msgid "plugins.generic.twoFactorAuthentication.profile.allDevicesRevokedSuccess"
+msgstr "All trusted browsers have been revoked."
+
+msgid "plugins.generic.twoFactorAuthentication.reauth.passwordLabel"
+msgstr "Current Password"
+
+msgid "plugins.generic.twoFactorAuthentication.reauth.otpLabel"
+msgstr "Current 6-Digit Authenticator Code"
+
+msgid "plugins.generic.twoFactorAuthentication.trustedBrowser.device"
+msgstr "Device / Browser"
+
+msgid "plugins.generic.twoFactorAuthentication.trustedBrowser.lastUsed"
+msgstr "Last Used"
+
+msgid "plugins.generic.twoFactorAuthentication.trustedBrowser.expiresAt"
+msgstr "Expires At"
+
+msgid "plugins.generic.twoFactorAuthentication.trustedBrowser.currentBrowser"
+msgstr "Current Browser"
+
+msgid "plugins.generic.twoFactorAuthentication.trustedBrowser.allDevicesLabel"
+msgstr "All trusted browsers ({$count})"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.encryptionMissingWarning"
+msgstr "Encryption key not configured yet. Click \"Generate Encryption Key\" below to create a secure server-side key automatically (stored outside the database), or set OJS_TWO_FACTOR_SECRET / [security] two_factor_secret in config.inc.php."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.generateEncryptionKey"
+msgstr "Generate Encryption Key"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.encryptionGeneratedSuccess"
+msgstr "A secure 256-bit server-side encryption key has been generated and saved outside the database. Two-Factor Authentication is now ready to use."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.encryptionFallbackNotice"
+msgstr "Notice: Using [security] salt from config.inc.php as fallback encryption key. For best security, configure a dedicated [security] two_factor_secret or OJS_TWO_FACTOR_SECRET environment variable."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.encryptionReadyNotice"
+msgstr "Server-managed encryption key is properly configured (AES-256-GCM)."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.statEnabledUsers"
+msgstr "Users with 2FA Enabled"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.statRequiredUnenrolled"
+msgstr "Required Users Not Yet Enrolled"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.tabPolicy"
+msgstr "Policy & Security Settings"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.tabUsers"
+msgstr "User Management"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.userManagementTitle"
+msgstr "User Two-Factor Authentication Status"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.searchPlaceholder"
+msgstr "Search by username, name, or email..."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.filterLabel"
+msgstr "Filter by 2FA status"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.filterAll"
+msgstr "All Users"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.filterEnabled"
+msgstr "2FA Enabled"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.filterDisabled"
+msgstr "2FA Disabled"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.filterRequiredUnenrolled"
+msgstr "Required — Not Yet Enrolled"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.noUsersFound"
+msgstr "No matching users were found."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.colUser"
+msgstr "User"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.colRoles"
+msgstr "Roles"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.colStatus"
+msgstr "2FA Status"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.colDetails"
+msgstr "Details"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.codesRemaining"
+msgstr "Backup codes left: {$count}"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.trustedDevicesCount"
+msgstr "Trusted browsers: {$count}"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.reset"
+msgstr "Reset 2FA"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.resetConfirm"
+msgstr "Reset Two-Factor Authentication for {$username}? Their authenticator secret, backup codes, and trusted browsers will be cleared, and they will be notified by email."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.resetSuccess"
+msgstr "Two-Factor Authentication has been reset for the selected user."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.revokeDevices"
+msgstr "Revoke Browsers"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.revokeDevicesConfirm"
+msgstr "Revoke all trusted browsers for {$username}?"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.revokeDevicesSuccess"
+msgstr "All trusted browsers have been revoked for the selected user."
+
+msgid "plugins.generic.twoFactorAuthentication.admin.paginationSummary"
+msgstr "Page {$page} of {$totalPages} ({$totalUsers} users)"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.prevPage"
+msgstr "Previous"
+
+msgid "plugins.generic.twoFactorAuthentication.admin.nextPage"
+msgstr "Next"
+
+msgid "plugins.generic.twoFactorAuthentication.error.invalidCode"
+msgstr "The authentication code you entered is invalid or has expired. Please try again."
+
+msgid "plugins.generic.twoFactorAuthentication.error.rateLimited"
+msgstr "Too many failed verification attempts. Please wait a few minutes before trying again."
+
+msgid "plugins.generic.twoFactorAuthentication.error.invalidCsrf"
+msgstr "Your security token has expired or is invalid. Please reload the page and try again."
+
+msgid "plugins.generic.twoFactorAuthentication.error.invalidPassword"
+msgstr "The password you entered is incorrect."
+
+msgid "plugins.generic.twoFactorAuthentication.error.encryptionKeyMissing"
+msgstr "Two-Factor Authentication cannot be configured because no server encryption key is set. Please contact your site administrator."
+
+msgid "plugins.generic.twoFactorAuthentication.error.enrollmentExpired"
+msgstr "Your setup session has expired. Please start the setup process again."
+
+msgid "plugins.generic.twoFactorAuthentication.error.decryptionFailed"
+msgstr "Unable to verify your authenticator configuration. Please contact your site administrator to reset 2FA."
+
+msgid "plugins.generic.twoFactorAuthentication.error.cannotDisableRequired"
+msgstr "Two-Factor Authentication cannot be disabled because your account holds a role that requires 2FA."
+
+msgid "plugins.generic.twoFactorAuthentication.error.notEnabled"
+msgstr "Two-Factor Authentication is not currently enabled on this account."
+
+msgid "plugins.generic.twoFactorAuthentication.error.invalidDuration"
+msgstr "Please specify a valid trusted browser duration between 1 and 365 days."
+
+msgid "plugins.generic.twoFactorAuthentication.error.userNotFound"
+msgstr "The requested user account could not be found."
+
+msgid "plugins.generic.twoFactorAuthentication.error.deviceNotFound"
+msgstr "The selected trusted browser could not be found or was already revoked."
+
+msgid "plugins.generic.twoFactorAuthentication.error.twoFactorRequired"
+msgstr "Two-Factor Authentication verification is required before accessing this resource."
+
+msgid "plugins.generic.twoFactorAuthentication.error.twoFactorEnrollmentRequired"
+msgstr "Your account role requires Two-Factor Authentication enrollment before accessing API resources."
+
+msgid "plugins.generic.twoFactorAuthentication.error.keyFileWriteFailed"
+msgstr "Unable to write the server encryption key file in OJS files_dir. Please check directory permissions or set [security] two_factor_secret in config.inc.php."
+
+msgid "plugins.generic.twoFactorAuthentication.error.encryptionKeyTooShort"
+msgstr "The encryption key must be at least 16 characters long."
+
+msgid "plugins.generic.twoFactorAuthentication.error.encryptionKeyAlreadyActive"
+msgstr "An active encryption key is already in use by enrolled users and cannot be overwritten from the UI."

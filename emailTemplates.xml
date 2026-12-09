@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE emails SYSTEM "../../../lib/pkp/dtd/emailTemplates.dtd">
+
+<!--
+  * plugins/generic/twoFactorAuthentication/emailTemplates.xml
+  *
+  * Copyright (c) 2026 Indaka Barody.
+  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+  *
+  * Email template definitions for the Two-Factor Authentication plugin.
+  -->
+<emails>
+	<email key="TFA_BACKUP_CODE_USED" can_edit="1" can_disable="0" subject="emails.tfaBackupCodeUsed.subject" description="emails.tfaBackupCodeUsed.description" body="emails.tfaBackupCodeUsed.body"/>
+	<email key="TFA_BACKUP_CODES_REGENERATED" can_edit="1" can_disable="0" subject="emails.tfaBackupCodesRegenerated.subject" description="emails.tfaBackupCodesRegenerated.description" body="emails.tfaBackupCodesRegenerated.body"/>
+	<email key="TFA_ENABLED" can_edit="1" can_disable="0" subject="emails.tfaEnabled.subject" description="emails.tfaEnabled.description" body="emails.tfaEnabled.body"/>
+	<email key="TFA_DISABLED" can_edit="1" can_disable="0" subject="emails.tfaDisabled.subject" description="emails.tfaDisabled.description" body="emails.tfaDisabled.body"/>
+	<email key="TFA_TRUSTED_BROWSER_ADDED" can_edit="1" can_disable="1" subject="emails.tfaTrustedBrowserAdded.subject" description="emails.tfaTrustedBrowserAdded.description" body="emails.tfaTrustedBrowserAdded.body"/>
+	<email key="TFA_TRUSTED_BROWSER_REVOKED" can_edit="1" can_disable="1" subject="emails.tfaTrustedBrowserRevoked.subject" description="emails.tfaTrustedBrowserRevoked.description" body="emails.tfaTrustedBrowserRevoked.body"/>
+	<email key="TFA_ADMIN_RESET" can_edit="1" can_disable="0" subject="emails.tfaAdminReset.subject" description="emails.tfaAdminReset.description" body="emails.tfaAdminReset.body"/>
+</emails>

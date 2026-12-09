@@ -1,0 +1,568 @@
+/**
+ * plugins/generic/twoFactorAuthentication/styles/twoFactorAuthentication.css
+ *
+ * Copyright (c) 2026 Indaka Barody.
+ * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ *
+ * Scoped responsive styles for Two-Factor Authentication plugin UI.
+ * All selectors are namespaced under .tfa-* to avoid conflicts with OJS themes.
+ */
+
+.tfa-page {
+	max-width: 560px;
+	margin: 1.5rem auto;
+}
+
+.tfa-card {
+	background: #ffffff;
+	border: 1px solid #d9dee3;
+	border-radius: 4px;
+	padding: 1.5rem;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.tfa-backend-container {
+	max-width: 920px;
+	padding: 0.25rem 0;
+}
+
+.tfa-admin-modal {
+	min-width: 0;
+}
+
+.tfa-section {
+	background: #ffffff;
+	border: 1px solid #d9dee3;
+	border-radius: 4px;
+	padding: 1.25rem;
+	margin-bottom: 1.25rem;
+}
+
+.tfa-section h3 {
+	margin-top: 0;
+	margin-bottom: 0.75rem;
+	font-size: 1rem;
+	font-weight: 700;
+}
+
+.tfa-section h4 {
+	margin-top: 0;
+	margin-bottom: 0.5rem;
+	font-size: 0.95rem;
+	font-weight: 700;
+}
+
+.tfa-section-header {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.75rem;
+	margin-bottom: 0.75rem;
+}
+
+.tfa-section-header h3 {
+	margin-bottom: 0;
+}
+
+.tfa-description {
+	margin: 0 0 1rem;
+	line-height: 1.5;
+}
+
+.tfa-help {
+	margin: 0.4rem 0 0;
+	font-size: 0.85em;
+	color: #555e67;
+	line-height: 1.4;
+}
+
+.tfa-muted {
+	font-size: 0.85em;
+	color: #555e67;
+}
+
+.tfa-hidden {
+	display: none !important;
+}
+
+/* Alerts */
+.tfa-alert {
+	padding: 0.75rem 1rem;
+	border-radius: 4px;
+	margin-bottom: 1rem;
+	border-left: 4px solid transparent;
+	line-height: 1.45;
+}
+
+.tfa-alert-error {
+	background: #fdf2f2;
+	border-color: #c81e1e;
+	color: #8b1313;
+}
+
+.tfa-alert-success {
+	background: #f0fdf4;
+	border-color: #15803d;
+	color: #14532d;
+}
+
+.tfa-alert-warning {
+	background: #fffbeb;
+	border-color: #d97706;
+	color: #78350f;
+}
+
+.tfa-alert-info {
+	background: #eff6ff;
+	border-color: #1d4ed8;
+	color: #1e3a8a;
+}
+
+/* Badges */
+.tfa-badge {
+	display: inline-block;
+	padding: 0.15rem 0.55rem;
+	border-radius: 12px;
+	font-size: 0.78rem;
+	font-weight: 600;
+	line-height: 1.4;
+	vertical-align: middle;
+}
+
+.tfa-badge-success {
+	background: #dcfce7;
+	color: #166534;
+}
+
+.tfa-badge-neutral {
+	background: #e5e7eb;
+	color: #374151;
+}
+
+.tfa-badge-info {
+	background: #dbeafe;
+	color: #1e40af;
+}
+
+.tfa-badge-warn {
+	background: #fef3c7;
+	color: #92400e;
+}
+
+/* QR Code & Manual Secret */
+.tfa-setup-steps {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+}
+
+.tfa-setup-step h2 {
+	font-size: 1.05rem;
+	margin: 0 0 0.5rem;
+}
+
+.tfa-qr-wrapper {
+	display: flex;
+	justify-content: center;
+	margin: 1rem 0;
+}
+
+.tfa-qr-box {
+	display: inline-flex;
+	padding: 0.75rem;
+	background: #ffffff;
+	border: 1px solid #cbd5e1;
+	border-radius: 6px;
+}
+
+.tfa-qr-box svg {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+.tfa-manual-secret {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 4px;
+	padding: 0.75rem 1rem;
+	margin-bottom: 1rem;
+	text-align: center;
+}
+
+.tfa-manual-secret-label {
+	display: block;
+	font-size: 0.85em;
+	font-weight: 600;
+	margin-bottom: 0.35rem;
+}
+
+.tfa-secret-code {
+	display: inline-block;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: 1rem;
+	letter-spacing: 0.08em;
+	word-break: break-all;
+	background: #ffffff;
+	padding: 0.35rem 0.6rem;
+	border: 1px solid #cbd5e1;
+	border-radius: 3px;
+}
+
+/* Forms & Inputs */
+.tfa-field {
+	margin-bottom: 1rem;
+}
+
+.tfa-field label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 0.35rem;
+}
+
+.tfa-field input[type="text"],
+.tfa-field input[type="password"],
+.tfa-field input[type="number"],
+.tfa-field select {
+	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+	height: auto !important;
+	min-height: 2.35rem;
+	line-height: 1.4 !important;
+	padding: 0.45rem 0.7rem !important;
+	border: 1px solid #b8c2cc;
+	border-radius: 3px;
+	font-size: 0.92rem;
+	background-color: #ffffff;
+	color: #1f2937;
+}
+
+.tfa-field select {
+	padding-right: 2rem !important;
+	cursor: pointer;
+}
+
+.tfa-field input[type="text"]:focus,
+.tfa-field input[type="password"]:focus,
+.tfa-field input[type="number"]:focus,
+.tfa-field select:focus {
+	border-color: #006798;
+	outline: none;
+	box-shadow: 0 0 0 2px rgba(0, 103, 152, 0.15);
+}
+
+.tfa-select-compact {
+	max-width: 280px !important;
+}
+
+.tfa-code-input {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: 1.2rem !important;
+	letter-spacing: 0.2em;
+	text-align: center;
+	max-width: 240px !important;
+}
+
+.tfa-field-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 1rem;
+}
+
+.tfa-checkbox-row {
+	margin: 1rem 0;
+}
+
+.tfa-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+	margin-top: 1rem;
+}
+
+.tfa-action-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-bottom: 0.75rem;
+}
+
+.tfa-inline-form {
+	display: inline-block;
+	margin: 0;
+}
+
+.tfa-btn {
+	display: inline-block;
+	padding: 0.55rem 1.1rem;
+	border-radius: 3px;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+	border: 1px solid transparent;
+	line-height: 1.3;
+}
+
+.tfa-btn-primary {
+	background: #006798;
+	color: #ffffff;
+	border-color: #00557d;
+}
+
+.tfa-btn-primary:hover,
+.tfa-btn-primary:focus {
+	background: #00557d;
+	color: #ffffff;
+}
+
+.tfa-btn-secondary {
+	background: #f3f4f6;
+	color: #1f2937;
+	border-color: #cbd5e1;
+}
+
+.tfa-btn-secondary:hover,
+.tfa-btn-secondary:focus {
+	background: #e5e7eb;
+	color: #111827;
+}
+
+.tfa-link-secondary {
+	font-size: 0.9rem;
+	text-decoration: underline;
+}
+
+/* Status List */
+.tfa-status-list {
+	margin: 0;
+	padding: 0;
+}
+
+.tfa-status-row {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.5rem 0;
+	border-bottom: 1px solid #eef1f4;
+}
+
+.tfa-status-row:last-child {
+	border-bottom: none;
+}
+
+.tfa-status-row dt {
+	font-weight: 600;
+	color: #374151;
+}
+
+.tfa-status-row dd {
+	margin: 0;
+}
+
+/* Collapsible Panels */
+.tfa-collapsible-panel {
+	margin-top: 1rem;
+	padding: 1rem;
+	background: #f8fafc;
+	border: 1px solid #d9dee3;
+	border-radius: 4px;
+}
+
+/* Backup Codes Grid */
+.tfa-backup-grid {
+	list-style: none;
+	margin: 1rem 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(120px, 1fr));
+	gap: 0.5rem;
+}
+
+.tfa-backup-code {
+	text-align: center;
+	padding: 0.5rem;
+	background: #f8fafc;
+	border: 1px solid #cbd5e1;
+	border-radius: 3px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: 1rem;
+	letter-spacing: 0.08em;
+}
+
+/* Admin Stats & Tabs */
+.tfa-stats-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 1rem;
+	margin-bottom: 1.25rem;
+}
+
+.tfa-stat-card {
+	background: #f8fafc;
+	border: 1px solid #d9dee3;
+	border-left: 4px solid #006798;
+	border-radius: 4px;
+	padding: 0.9rem 1rem;
+}
+
+.tfa-stat-card-warn {
+	border-left-color: #d97706;
+}
+
+.tfa-stat-value {
+	display: block;
+	font-size: 1.65rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.tfa-stat-label {
+	display: block;
+	font-size: 0.85rem;
+	color: #555e67;
+	margin-top: 0.2rem;
+}
+
+.tfa-admin-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-bottom: 1rem;
+}
+
+.tfa-role-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+	gap: 0.5rem;
+}
+
+.tfa-role-checkbox {
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+	padding: 0.5rem 0.75rem;
+	background: #f8fafc;
+	border: 1px solid #d9dee3;
+	border-radius: 4px;
+	cursor: pointer;
+	font-weight: normal !important;
+	font-size: 0.9rem;
+	line-height: 1.3;
+	transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.tfa-role-checkbox:hover {
+	background: #eff6ff;
+	border-color: #93c5fd;
+}
+
+.tfa-role-checkbox input[type="checkbox"] {
+	margin: 0 !important;
+	width: 15px;
+	height: 15px;
+	flex-shrink: 0;
+	cursor: pointer;
+}
+
+.tfa-form-footer {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 0.75rem;
+	padding-top: 0.75rem;
+	margin-top: 0.5rem;
+	border-top: 1px solid #e5e7eb;
+}
+
+/* Search & Table */
+.tfa-search-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-bottom: 1rem;
+}
+
+.tfa-search-bar input[type="text"] {
+	flex: 1 1 220px;
+	height: auto !important;
+	min-height: 2.35rem;
+	line-height: 1.4 !important;
+	padding: 0.45rem 0.7rem !important;
+	border: 1px solid #b8c2cc;
+	border-radius: 3px;
+}
+
+.tfa-search-bar select {
+	flex: 0 1 220px;
+	height: auto !important;
+	min-height: 2.35rem;
+	line-height: 1.4 !important;
+	padding: 0.45rem 2rem 0.45rem 0.7rem !important;
+	border: 1px solid #b8c2cc;
+	border-radius: 3px;
+	background-color: #ffffff;
+}
+
+.tfa-table-responsive {
+	width: 100%;
+	overflow-x: auto;
+}
+
+.tfa-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.9rem;
+}
+
+.tfa-table th,
+.tfa-table td {
+	text-align: left;
+	padding: 0.6rem 0.7rem;
+	border-bottom: 1px solid #e5e7eb;
+	vertical-align: top;
+}
+
+.tfa-table th {
+	background: #f8fafc;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.tfa-table-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+
+.tfa-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.75rem;
+	margin-top: 1rem;
+}
+
+.tfa-pagination-buttons {
+	display: flex;
+	gap: 0.5rem;
+}
+
+@media (max-width: 600px) {
+	.tfa-card,
+	.tfa-section {
+		padding: 1rem;
+	}
+
+	.tfa-backup-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.tfa-code-input {
+		max-width: 100% !important;
+	}
+}
